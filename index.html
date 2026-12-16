@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30-day DSA and system design</title>
+<meta name="claude:search" content="A visual 30-day study course for data structures, algorithms and system design in Python. It has a day-by-day roadmap with progress checkboxes, illustrated lessons with interactive demos (Big-O growth race, hash map buckets, Two Sum stepper, latency bars, traffic calculator), copyable Python templates and click-to-reveal recall quizzes. Like an interview-prep bootcamp workbook or a LeetCode/NeetCode-style study guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="band hero" id="plan">
+<div class="wrap">
+<h1>30 days to DSA and system design, in Python</h1>
+<p class="lede">Each day has one algorithm pattern (about 90 minutes) and one system-design idea (about 45 minutes). Every lesson starts with a picture you can redraw from memory, because a picture you can redraw is something you actually understand.</p>
+<div class="prog"><span id="progTxt">0 of 30 days done</span><div class="bar"><div class="fill" id="progFill"></div></div></div>
+<div class="weeks" id="weeks"></div>
+<p class="note" style="color:#9fb3e8;margin-top:18px">Pink-bordered days have a lesson on this page. Lessons for the later days get added as you finish these. Tick a day off at the end of its lesson; ticks are saved in this browser only.</p>
+</div>
+</header>
+
+<nav><div class="scroll"><a href="#plan">Roadmap</a><a href="#method">How to make it stick</a><a href="#day-1">Day 1: Big-O</a><a href="#day-1-sd">Day 1: The map</a><a href="#day-2">Day 2: Hashing</a><a href="#day-2-sd">Day 2: Latency</a></div></nav>
+
+<main>
+<section class="band" id="method">
+<div class="wrap">
+<h2>The daily loop that makes it stick</h2>
+<p>Reading a solution feels like learning, but you only learn it by pulling it back out of your head later. So every day follows the same four steps.</p>
+<div class="method">
+<div class="step"><div class="k">See</div><h3>Study the picture</h3><p>Play with the demo until you can predict what it does before you click.</p></div>
+<div class="step"><div class="k">Draw</div><h3>Redraw it on paper</h3><p>Close the page and sketch the picture from memory, then check it. Do the same with the Python template.</p></div>
+<div class="step"><div class="k">Solve</div><h3>Do 3 problems</h3><p>Give each one 25 minutes. If you're stuck, read the hint only, then retry from scratch the next day.</p></div>
+<div class="step"><div class="k">Recall</div><h3>Quiz before new work</h3><p>Start each day by answering yesterday's quiz cold, and the quizzes from 3 and 7 days ago.</p></div>
+</div>
+<h3>Spacing: when you revisit a topic</h3>
+<p>A topic you learn on day 1 comes back on these days. Each review takes 5 minutes, and each one makes it harder to forget.</p>
+<div class="rep" aria-label="Review schedule for a topic learned on day 1: days 1, 2, 4, 8, 15 and 30"><span class="on">Day 1 learn</span><span>2</span><span class="on">Day 2 recall</span><span>3</span><span class="on">Day 4 recall</span><span>…</span><span class="on">Day 8 recall</span><span>…</span><span class="on">Day 15</span><span class="on">Day 30</span></div>
+</div>
+</section>
+
+<!-- ================= DAY 1 ================= -->
+<section class="band" id="day-1" style="background:var(--tint)">
+<div class="wrap">
+<div class="dayhead"><span class="n">1</span><div><span class="tag">Algorithms</span><h2>Big-O: how work grows when the input grows</h2></div></div>
+<div class="two">
+<div>
+<p>Big-O ignores your laptop's speed and asks one thing: <strong>if the input gets 10 times bigger, how much more work does the code do?</strong> Interviewers ask about it for every solution, and the input size limits in a problem statement tell you which complexity they expect.</p>
+<p class="hook">Python does roughly 10 million simple steps per second. So when n is 100,000, an O(n²) solution does 10 billion steps and takes about 17 minutes. An O(n log n) one finishes in under a second.</p>
+<p>Drag the slider and watch the bars. The scale is logarithmic: each tick to the right is 10 times more work.</p>
+</div>
+<div class="demo">
+<h3>The growth race</h3>
+<label for="nSlider">Input size n = <span class="nshow" id="nVal">1,000</span></label>
+<input type="range" id="nSlider" min="0" max="100" value="50">
+<div class="race" id="race"></div>
+<p class="note" style="margin-top:12px">The second number is time at about 10⁷ Python steps per second, so treat it as a rough figure.</p>
+</div>
+</div>
+
+<h3>Four pictures to remember</h3>
+<div class="cards">
+<div class="card">
+<svg viewBox="0 0 200 90" role="img" aria-label="A wall of lockers with locker 42 highlighted: jump straight to it">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="10" y="10" width="30" height="70" rx="2"/><rect x="45" y="10" width="30" height="70" rx="2"/><rect x="115" y="10" width="30" height="70" rx="2"/><rect x="150" y="10" width="30" height="70" rx="2"/></g>
+<rect x="80" y="10" width="30" height="70" rx="2" fill="#e0115f"/>
+<text x="95" y="50" fill="#fff" font-size="13" text-anchor="middle" font-weight="700">42</text>
+</svg>
+<b>O(1)</b><p>Locker 42. You walk straight to it, whether there are 50 lockers or 50,000.</p></div>
+<div class="card">
+<svg viewBox="0 0 200 90" role="img" aria-label="A bar halved again and again: 16, 8, 4, 2, 1">
+<g fill="currentColor" opacity=".25"><rect x="10" y="8" width="180" height="12" rx="3"/></g>
+<rect x="10" y="26" width="90" height="12" rx="3" fill="currentColor" opacity=".45"/>
+<rect x="55" y="44" width="45" height="12" rx="3" fill="currentColor" opacity=".7"/>
+<rect x="55" y="62" width="22" height="12" rx="3" fill="#e0115f"/>
+<rect x="66" y="78" width="11" height="8" rx="2" fill="#e0115f"/>
+</svg>
+<b>O(log n)</b><p>A phone book. Open the middle and throw half away. 1 million names takes only 20 halvings.</p></div>
+<div class="card">
+<svg viewBox="0 0 200 90" role="img" aria-label="A row of ten people, each looked at once">
+<g fill="currentColor">
+<circle cx="20" cy="40" r="8"/><circle cx="38" cy="40" r="8"/><circle cx="56" cy="40" r="8"/><circle cx="74" cy="40" r="8"/><circle cx="92" cy="40" r="8"/><circle cx="110" cy="40" r="8"/><circle cx="128" cy="40" r="8"/><circle cx="146" cy="40" r="8"/><circle cx="164" cy="40" r="8"/><circle cx="182" cy="40" r="8" fill="#e0115f"/></g>
+<path d="M14 68 H186" stroke="#e0115f" stroke-width="3"/><path d="M178 62 L188 68 L178 74" fill="none" stroke="#e0115f" stroke-width="3"/>
+</svg>
+<b>O(n)</b><p>Checking every ticket in a queue once. Twice the people means twice the time.</p></div>
+<div class="card">
+<svg viewBox="0 0 200 90" role="img" aria-label="Six people, everyone joined to everyone else by lines">
+<g stroke="#e0115f" stroke-width="1.4" opacity=".75">
+<path d="M100 12 L160 35 L145 78 L55 78 L40 35 Z"/><path d="M100 12 L145 78 M100 12 L55 78 M160 35 L55 78 M160 35 L40 35 M145 78 L40 35 M100 12 L100 50 M160 35 L100 50 M145 78 L100 50 M55 78 L100 50 M40 35 L100 50"/></g>
+<g fill="currentColor"><circle cx="100" cy="12" r="7"/><circle cx="160" cy="35" r="7"/><circle cx="145" cy="78" r="7"/><circle cx="55" cy="78" r="7"/><circle cx="40" cy="35" r="7"/><circle cx="100" cy="50" r="7"/></g>
+</svg>
+<b>O(n²)</b><p>Everyone shakes hands with everyone. 6 people make 15 handshakes; 1,000 make about 500,000.</p></div>
+</div>
+
+<div class="two">
+<div>
+<h3>Five rules for working out Big-O</h3>
+<ol>
+<li><strong>Loops in a row add:</strong> O(n) + O(n) is O(2n), which is just O(n).</li>
+<li><strong>Nested loops multiply:</strong> a loop of n inside a loop of n is O(n²).</li>
+<li><strong>Halving each time is log:</strong> <code>while n &gt; 1: n //= 2</code> is O(log n).</li>
+<li><strong>Drop constants and smaller terms:</strong> O(3n² + 50n + 7) is O(n²).</li>
+<li><strong>Count hidden loops:</strong> <code>x in my_list</code>, <code>list.index</code>, slicing <code>a[i:j]</code> and <code>sorted()</code> are all loops in disguise.</li>
+</ol>
+<h3>Read the limits, know the target</h3>
+<table class="stack">
+<thead><tr><th>If n is up to</th><th>Aim for</th></tr></thead>
+<tbody>
+<tr><td>10 to 20</td><td>O(2ⁿ): try every subset (backtracking)</td></tr>
+<tr><td>a few thousand</td><td>O(n²) is acceptable</td></tr>
+<tr><td>10⁵ to 10⁶</td><td>O(n log n) or O(n)</td></tr>
+<tr><td>10⁹ or more</td><td>O(log n) or O(1): binary search or math</td></tr>
+</tbody></table>
+</div>
+<div>
+<h3>What Python operations really cost</h3>
+<table class="stack">
+<thead><tr><th>Operation</th><th>Cost</th><th>Watch out</th></tr></thead>
+<tbody>
+<tr><td><code>lst.append(x)</code>, <code>lst.pop()</code></td><td>O(1)</td><td>Use these on the end of a list</td></tr>
+<tr><td><code>lst.pop(0)</code>, <code>lst.insert(0,x)</code></td><td>O(n)</td><td>Use <code>deque.popleft()</code>, which is O(1)</td></tr>
+<tr><td><code>x in lst</code></td><td>O(n)</td><td>The most common hidden O(n²)</td></tr>
+<tr><td><code>x in st</code>, <code>d[k]</code></td><td>O(1) average</td><td>Sets and dicts are hash tables (Day 2)</td></tr>
+<tr><td><code>sorted(a)</code>, <code>a.sort()</code></td><td>O(n log n)</td><td>Fine once; not inside a loop</td></tr>
+<tr><td><code>heapq.heappush/pop</code></td><td>O(log n)</td><td>Your priority queue (Day 12)</td></tr>
+<tr><td><code>a[i:j]</code>, <code>s + t</code></td><td>O(j−i), O(len)</td><td>Copies data. Build strings with <code>''.join</code></td></tr>
+</tbody></table>
+<p class="note">Space complexity works the same way: count the extra memory you create. A new set holding n items is O(n) space.</p>
+</div>
+</div>
+
+<h3>Recall quiz: say the answer out loud before you open it</h3>
+<details><summary>1. What is the Big-O of this loop?</summary><div><pre>seen = set()
+for x in nums:
+    if x in seen:
+        return True
+    seen.add(x)</pre><p><span class="ans">O(n) time, O(n) space.</span> One pass, and <code>in</code> on a set is O(1).</p></div></details>
+<details><summary>2. And this one?</summary><div><pre>for i in range(n):
+    for j in range(i + 1, n):
+        check(nums[i], nums[j])</pre><p><span class="ans">O(n²).</span> It's the handshake picture: n(n−1)/2 pairs, and the ½ is a constant you drop.</p></div></details>
+<details><summary>3. And this one?</summary><div><pre>while n &gt; 1:
+    n //= 2</pre><p><span class="ans">O(log n).</span> It's the phone book picture: halving.</p></div></details>
+<details><summary>4. Spot the trap: this looks like one loop. What is it really?</summary><div><pre>for x in nums:              # nums is a list
+    if target - x in nums:
+        return True</pre><p><span class="ans">O(n²).</span> <code>in nums</code> scans the whole list on every pass. Convert to a set first and it becomes O(n). You'll see this exact fix in tomorrow's Two Sum.</p></div></details>
+<details><summary>5. Your loop runs n times and calls <code>sorted()</code> on a list of n items each time. What is the cost?</summary><div><p><span class="ans">O(n² log n).</span> n passes × n log n each. Sort once, outside the loop.</p></div></details>
+</div>
+</section>
+
+<section class="band" id="day-1-sd">
+<div class="wrap">
+<div class="dayhead"><span class="n">1</span><div><span class="tag sd">System design</span><h2>The map: what happens when someone opens your app</h2></div></div>
+<p>Almost every system-design interview is a version of this one picture. Over the next 30 days each box gets its own lesson, so learn the whole map today and draw it from memory tomorrow. The pink path is a single page load.</p>
+<div class="mapwrap scroll">
+<figure style="margin:0;min-width:640px">
+<svg viewBox="0 0 940 330" role="img" aria-label="A request goes from the browser through DNS and a load balancer to app servers, which read a cache, then a database with a replica, and push slow work onto a queue for a worker. Static files come from a CDN.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+<marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#e0115f"/></marker>
+</defs>
+<g font-family="Red Hat Text, sans-serif" font-size="13" fill="currentColor">
+<!-- boxes -->
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="20" y="135" width="120" height="56" rx="10"/>
+<rect x="210" y="20" width="120" height="48" rx="10"/>
+<rect x="210" y="262" width="120" height="48" rx="10"/>
+<rect x="390" y="135" width="120" height="56" rx="10"/>
+<rect x="580" y="112" width="120" height="44" rx="8"/><rect x="580" y="164" width="120" height="44" rx="8" opacity=".5"/>
+<rect x="780" y="20" width="140" height="48" rx="10"/>
+<rect x="780" y="128" width="140" height="56" rx="10"/>
+<rect x="780" y="262" width="62" height="48" rx="8"/><rect x="858" y="262" width="62" height="48" rx="8"/>
+</g>
+<g font-weight="700" text-anchor="middle" font-size="14">
+<text x="80" y="168">Browser</text>
+<text x="270" y="49">DNS</text>
+<text x="270" y="291">CDN</text>
+<text x="450" y="160">Load balancer</text>
+<text x="640" y="139">App server</text><text x="640" y="191" opacity=".6">App server</text>
+<text x="850" y="49">Cache (Redis)</text>
+<text x="850" y="153">Database</text>
+<text x="811" y="291">Queue</text><text x="889" y="291">Worker</text>
+</g>
+<g text-anchor="middle" fill="#e0115f" font-weight="700" font-size="12">
+<text x="450" y="210">Day 4</text><text x="270" y="84">Day 1</text><text x="270" y="326">Day 6</text><text x="850" y="84">Day 5</text><text x="850" y="200">Days 8–11</text><text x="850" y="326">Days 15–16</text><text x="640" y="228">Day 3</text>
+</g>
+<text x="850" y="172" text-anchor="middle" font-size="12" opacity=".7">primary + replica</text>
+<!-- request path -->
+<g stroke="#e0115f" stroke-width="2.5" fill="none">
+<path d="M110 135 L215 72" marker-end="url(#ap)"/>
+<path d="M140 163 L386 163" marker-end="url(#ap)"/>
+<path d="M510 150 L576 136" marker-end="url(#ap)"/>
+<path d="M700 125 L776 55" marker-end="url(#ap)"/>
+<path d="M700 140 L776 152" marker-end="url(#ap)"/>
+</g>
+<g stroke="currentColor" stroke-width="1.6" fill="none">
+<path d="M510 176 L576 186" marker-end="url(#ah)"/>
+<path d="M100 191 L215 262" marker-end="url(#ah)"/>
+<path d="M680 208 L800 258" marker-end="url(#ah)"/>
+<path d="M842 286 L854 286" marker-end="url(#ah)"/>
+</g>
+<g font-size="12">
+<text x="106" y="92">1. what's the IP?</text>
+<text x="200" y="155">2. HTTPS request</text>
+<text x="524" y="122">3. pick a server</text>
+<text x="690" y="74">4. in cache?</text>
+<text x="702" y="166">5. if not, query</text>
+<text x="96" y="248">images, JS, CSS</text>
+<text x="712" y="250">slow jobs (email)</text>
+</g>
+</g>
+</svg>
+</figure>
+</div>
+<figcaption>Read it as a story: the browser finds the IP address, sends a request, the load balancer picks a healthy server, the server checks the cache and only goes to the database on a miss. Slow work such as sending email is pushed onto a queue so the user doesn't wait for it.</figcaption>
+
+<div class="two" style="margin-top:24px">
+<div>
+<h3>What each box is for, in one line</h3>
+<table class="stack">
+<thead><tr><th>Box</th><th>Its job</th></tr></thead>
+<tbody>
+<tr><td>DNS</td><td>Turns <code>yourapp.com</code> into an IP address. Works like the phone book for the internet.</td></tr>
+<tr><td>CDN</td><td>Keeps copies of static files on servers near users, so an image doesn't cross an ocean.</td></tr>
+<tr><td>Load balancer</td><td>Spreads requests across servers and stops sending to dead ones.</td></tr>
+<tr><td>App servers</td><td>Run your code. Keep them stateless so you can add more of them.</td></tr>
+<tr><td>Cache</td><td>Memory store for hot data: microseconds instead of milliseconds.</td></tr>
+<tr><td>Database</td><td>The source of truth. Copies (replicas) carry the read load.</td></tr>
+<tr><td>Queue + worker</td><td>Hands off slow work, smooths traffic spikes, retries failures.</td></tr>
+</tbody></table>
+</div>
+<div>
+<h3>The interview framework you'll use every time</h3>
+<ol>
+<li><strong>Requirements (5 min):</strong> what it must do, how many users, read-heavy or write-heavy?</li>
+<li><strong>Estimates (3 min):</strong> requests per second and storage. You'll learn this tomorrow.</li>
+<li><strong>API and data model (5 min):</strong> the endpoints and the tables.</li>
+<li><strong>High-level design (10 min):</strong> draw this map, trimmed to what the problem needs.</li>
+<li><strong>Deep dive (15 min):</strong> the bottleneck. What breaks at 10× the traffic, and what you'd do about it.</li>
+</ol>
+<p class="hook">Today's drawing exercise: on paper, draw this map from memory and narrate one page load out loud. Then do it for an app you work on: which of these boxes does it have today?</p>
+</div>
+</div>
+<details><summary>Recall: why do app servers need to be stateless?</summary><div><p>If a server keeps a user's session in its own memory, the load balancer has to send that user back to the same server every time, and the session is lost when that server dies. Put shared state in the cache or the database instead, and any server can handle any request. That's what lets you scale by adding servers.</p></div></details>
+<details><summary>Recall: what happens on a cache miss?</summary><div><p>The server queries the database, returns the result, and writes it into the cache so the next request is a hit. This is called <strong>cache-aside</strong>, and you'll meet it again on Day 5.</p></div></details>
+<div class="done-row"><input type="checkbox" id="done-1" data-day="1"><label for="done-1">Day 1 done: I drew both pictures from memory and answered the quiz</label></div>
+</div>
+</section>
+
+<!-- ================= DAY 2 ================= -->
+<section class="band" id="day-2" style="background:var(--tint)">
+<div class="wrap">
+<div class="dayhead"><span class="n">2</span><div><span class="tag">Algorithms</span><h2>Arrays and hashing: trade memory for speed</h2></div></div>
+<div class="two">
+<div>
+<p>A list is a row of numbered slots. Jumping to <code>a[5]</code> is instant, but finding the value 42 means checking every slot.</p>
+<p>A <strong>hash table</strong> (Python's <code>dict</code> and <code>set</code>) fixes this. It runs the key through a hash function to get a slot number, then jumps straight to that slot. Searching becomes O(1), and the price is some extra memory.</p>
+<p class="hook">When you catch yourself thinking "have I seen this before?" or "how many of these are there?", reach for a set, a dict or a Counter.</p>
+<p>Try the demo. Real Python hashing is far better than "add up the letters", but the idea is the same. Add <code>lemon</code> and <code>melon</code>: they have the same letters, so they land in the same bucket. That's a <strong>collision</strong>, and the bucket keeps a short list for it.</p>
+</div>
+<div class="demo">
+<h3>Inside a hash table</h3>
+<div class="row"><input id="hKey" value="lemon" aria-label="Key to insert or find" autocomplete="off"><button class="go" id="hIns">Insert</button><button id="hFind">Find</button></div>
+<p class="msg" id="hMsg">Each key's letters are added up, then <code>% 8</code> gives a bucket from 0 to 7.</p>
+<div class="buckets" id="buckets"></div>
+</div>
+</div>
+
+<div class="two" style="margin-top:30px">
+<div class="demo">
+<h3>Two Sum, step by step</h3>
+<p style="margin:0">Find two numbers that add to <strong>9</strong>. For each number, ask: "is the partner I need already in my dict?"</p>
+<div class="arr" id="tsArr"></div>
+<div style="font-size:14px;color:var(--soft);margin-top:10px">seen = {value: index}</div>
+<div class="seen" id="tsSeen"></div>
+<p class="msg" id="tsMsg">Press Step to start.</p>
+<div class="row"><button class="go" id="tsStep">Step</button><button id="tsReset">Reset</button></div>
+</div>
+<div>
+<p>The brute-force answer tries every pair: that's the handshake picture, O(n²). The hash answer walks the list once and remembers what it has passed, so it's O(n) time and O(n) space.</p>
+<div class="codebox"><div class="codebar">two_sum.py<button data-copy>Copy</button></div><pre>def two_sum(nums, target):
+    seen = {}                      # value -&gt; index
+    for i, x in enumerate(nums):
+        need = target - x
+        if need in seen:           # O(1) lookup
+            return [seen[need], i]
+        seen[x] = i                # remember it AFTER checking
+    return []</pre></div>
+<p class="note">Why add after checking? With <code>[4, 5]</code> and a target of 8, adding first would pair 4 with itself.</p>
+</div>
+</div>
+
+<h3>Three templates that solve most hashing problems</h3>
+<div class="two">
+<div class="codebox"><div class="codebar">1. Count things<button data-copy>Copy</button></div><pre>from collections import Counter
+
+def is_anagram(s, t):
+    return Counter(s) == Counter(t)
+
+# Counter("lemon") -&gt; {'l':1,'e':1,'m':1,'o':1,'n':1}</pre></div>
+<div class="codebox"><div class="codebar">2. Group by a signature<button data-copy>Copy</button></div><pre>from collections import defaultdict
+
+def group_anagrams(words):
+    groups = defaultdict(list)
+    for w in words:
+        key = ''.join(sorted(w))   # "melon" -&gt; "elmno"
+        groups[key].append(w)
+    return list(groups.values())</pre></div>
+</div>
+<div class="codebox"><div class="codebar">3. Set for "seen before?" (Longest Consecutive Sequence, LeetCode 128)<button data-copy>Copy</button></div><pre>def longest_consecutive(nums):
+    s = set(nums)
+    best = 0
+    for x in s:
+        if x - 1 not in s:         # only start counting at the START of a run
+            length = 1
+            while x + length in s:
+                length += 1
+            best = max(best, length)
+    return best                     # O(n): each number is visited at most twice</pre></div>
+
+<div class="two">
+<div>
+<h3>Today's problems, in order</h3>
+<ol class="probs">
+<li>Contains Duplicate (LeetCode 217): set</li>
+<li>Valid Anagram (242): Counter</li>
+<li>Two Sum (1): dict of value to index</li>
+<li>Group Anagrams (49): defaultdict(list)</li>
+<li>Top K Frequent Elements (347): Counter, then bucket by count</li>
+<li>Product of Array Except Self (238): prefix and suffix products</li>
+<li>Longest Consecutive Sequence (128): set</li>
+</ol>
+<p class="note">Do 1 to 4 today. Keep 5 to 7 for tomorrow morning as warm-ups.</p>
+</div>
+<div>
+<h3>Recall quiz</h3>
+<details><summary>Why is <code>x in my_dict</code> O(1) but <code>x in my_list</code> O(n)?</summary><div><p>The dict hashes <code>x</code> to a bucket number and jumps straight there. The list has no idea where <code>x</code> is, so it checks every slot.</p></div></details>
+<details><summary>When can a hash lookup become slow?</summary><div><p>When many keys collide into the same bucket, the bucket's list gets long. Python resizes the table as it fills to keep buckets short, which is why it's O(1) <em>on average</em>.</p></div></details>
+<details><summary>Group Anagrams: what's the signature, and what is the cost?</summary><div><p>The sorted letters, e.g. <code>"elmno"</code>. Cost is O(n · k log k) for n words of length k. A faster key is a tuple of 26 letter counts, which makes it O(n · k).</p></div></details>
+<details><summary>Can a list be a dict key?</summary><div><p>No. Keys must be hashable, which means unchangeable. Convert it with <code>tuple(lst)</code> first.</p></div></details>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="day-2-sd">
+<div class="wrap">
+<div class="dayhead"><span class="n">2</span><div><span class="tag sd">System design</span><h2>Latency and back-of-envelope maths</h2></div></div>
+<div class="two">
+<div>
+<p>Every design decision comes down to one question: <strong>where does the data live, and how far away is it?</strong> These rough numbers are why caches and CDNs exist. Learn their order of magnitude, not exact values.</p>
+<div class="lat" id="lat"></div>
+<p class="note" style="margin-top:10px">Bars are on a log scale. Figures are rough industry numbers and vary by hardware.</p>
+<p class="hook">Memory is about 1,000 times faster than an SSD. A round trip across the Atlantic is over a million times slower than a memory read. So you cache hot data in memory and put copies near users.</p>
+</div>
+<div class="demo">
+<h3>How much traffic is that?</h3>
+<p style="margin-top:0">Interviewers want you to turn "1 million users" into requests per second. The trick: a day has 86,400 seconds, so round it to 100,000.</p>
+<div class="calc">
+<label for="cDau">Daily active users<input id="cDau" type="number" value="1000000" min="0" inputmode="numeric"></label>
+<label for="cReq">Requests per user per day<input id="cReq" type="number" value="20" min="0" inputmode="numeric"></label>
+<label for="cPeak">Peak vs average<input id="cPeak" type="number" value="3" min="1" step="0.5"></label>
+</div>
+<div class="out">
+<div><span>Average</span><b class="big" id="oAvg">231</b><span>requests per second</span></div>
+<div><span>Peak</span><b class="big" id="oPeak">694</b><span>requests per second</span></div>
+</div>
+<p class="msg" id="oSay"></p>
+</div>
+</div>
+<div class="two">
+<div>
+<h3>Numbers worth memorising</h3>
+<table class="stack">
+<thead><tr><th>Shortcut</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Seconds in a day</td><td>86,400, round to 10⁵</td></tr>
+<tr><td>1 million requests a day</td><td>about 12 per second</td></tr>
+<tr><td>One app server (simple API)</td><td>about 1,000 requests per second</td></tr>
+<tr><td>One Postgres or MySQL box</td><td>a few thousand simple queries per second</td></tr>
+<tr><td>Redis</td><td>about 100,000 operations per second</td></tr>
+<tr><td>KB, MB, GB, TB</td><td>10³, 10⁶, 10⁹, 10¹² bytes</td></tr>
+</tbody></table>
+<p class="note">Server and database throughput depends heavily on the workload. These are planning figures for interviews, not benchmarks.</p>
+</div>
+<div>
+<h3>Recall quiz</h3>
+<details><summary>10 million users each post 2 photos a day at 500 KB. How much storage per year?</summary><div><p>10⁷ × 2 × 500 KB = 10 TB a day. × 365 ≈ <span class="ans">3.6 PB a year</span>, before replicas. This is why photos go to object storage like S3, not into the database.</p></div></details>
+<details><summary>Why read from a cache instead of the database?</summary><div><p>Memory reads take about 100 ns, while a database query over the network takes 1 ms or more. Caching also takes load off the database, which is usually the hardest part to scale.</p></div></details>
+<details><summary>100 million daily users, 10 reads each, peak 3×. Peak reads per second?</summary><div><p>10⁸ × 10 / 10⁵ = 10,000 per second average, so <span class="ans">about 30,000 at peak</span>. That's too much for one database, so you need caching and read replicas.</p></div></details>
+</div>
+</div>
+<div class="done-row"><input type="checkbox" id="done-2" data-day="2"><label for="done-2">Day 2 done: I solved problems 1 to 4 and redrew the hash table and Two Sum</label></div>
+</div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap"><p>Tomorrow, Day 3: two pointers, plus vertical vs horizontal scaling. Start with the Day 2 quiz, cold.</p></div></footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
