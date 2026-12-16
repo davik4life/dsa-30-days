@@ -21,7 +21,7 @@
 </div>
 </header>
 
-<nav><div class="scroll"><a href="#plan">Roadmap</a><a href="#method">How to make it stick</a><a href="#day-1">Day 1: Big-O</a><a href="#day-1-sd">Day 1: The map</a><a href="#day-2">Day 2: Hashing</a><a href="#day-2-sd">Day 2: Latency</a><a href="#day-3">Day 3: Two pointers</a><a href="#day-3-sd">Day 3: Scaling</a><a href="#say-it">Say it out loud</a><a href="#waitlist">Get Days 8–30</a></div></nav>
+<nav><div class="scroll"><a href="#plan">Roadmap</a><a href="#method">How to make it stick</a><a href="#day-1">Day 1: Big-O</a><a href="#day-1-sd">Day 1: The map</a><a href="#day-2">Day 2: Hashing</a><a href="#day-2-sd">Day 2: Latency</a><a href="#day-3">Day 3: Two pointers</a><a href="#day-3-sd">Day 3: Scaling</a><a href="#day-4">Day 4: Sliding window</a><a href="#day-4-sd">Day 4: Load balancers</a><a href="#say-it">Say it out loud</a><a href="#waitlist">Get Days 8–30</a></div></nav>
 
 <main>
 <section class="band" id="method">
@@ -645,6 +645,237 @@ def group_anagrams(words):
 <div class="done-row"><input type="checkbox" id="done-3" data-day="3"><label for="done-3">Day 3 done: I solved problems 1 to 5, can say each complexity out loud, and redrew both scaling pictures</label></div>
 </div>
 </section>
+
+<!-- ================= DAY 4 ================= -->
+<section class="band" id="day-4" style="background:var(--tint)">
+<div class="wrap">
+<div class="dayhead"><span class="n">4</span><div><span class="tag">Algorithms</span><h2>Sliding window: a caterpillar crawling along the array</h2></div></div>
+<div class="two">
+<div>
+<p>Sliding window is two pointers that mark the two ends of a <strong>block of neighbours</strong>: a subarray or substring. Instead of rebuilding every block from scratch, which is <button class="say" data-say="O of n squared">O(n²)</button> or worse, you slide one block along: add the item coming in on the right, remove the item leaving on the left. That's <button class="say" data-say="O of n">O(n)</button>.</p>
+<p class="hook">Think of a caterpillar. The head (right pointer) always crawls forward. The tail (left pointer) only moves when the body breaks a rule, and then it catches up until the rule holds again.</p>
+<p>Start with the simplest kind: a <strong>fixed-size</strong> window. Find the biggest sum of 3 numbers in a row. Brute force adds up each block of 3 from scratch. The window reuses the last sum: <em>new sum = old sum + number entering − number leaving</em>.</p>
+</div>
+<div class="demo">
+<h3>Fixed window: biggest sum of 3 in a row</h3>
+<div class="arr" id="fwArr"></div>
+<p class="msg" id="fwMsg">The first window covers indices 0 to 2. Press Slide.</p>
+<div class="stat"><span>Window sum: <b id="fwSum">0</b></span><span>Best: <b id="fwBest">0</b></span></div>
+<div class="row" style="margin-top:12px"><button class="go" id="fwStep">Slide</button><button id="fwReset">Reset</button></div>
+</div>
+</div>
+
+<h3>Three pictures to remember</h3>
+<div class="cards">
+<div class="card">
+<svg viewBox="0 0 200 90" role="img" aria-label="A row of cells with a frame three cells wide, and an arrow showing the frame sliding right">
+<g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"><rect x="10" y="22" width="180" height="26" rx="3"/><path d="M40 22 V48 M70 22 V48 M100 22 V48 M130 22 V48 M160 22 V48"/></g>
+<rect x="38" y="16" width="94" height="38" rx="6" fill="none" stroke="#e0115f" stroke-width="3"/>
+<path d="M60 74 H140" stroke="#e0115f" stroke-width="3"/><path d="M132 67 L142 74 L132 81" fill="none" stroke="#e0115f" stroke-width="3"/>
+</svg>
+<b>Fixed size</b><p>A frame k cells wide slides one step at a time. Add the new cell, drop the old one.</p></div>
+<div class="card">
+<svg viewBox="0 0 200 90" role="img" aria-label="A caterpillar: a row of body circles with a head at the right, moving forward">
+<g fill="currentColor" opacity=".55"><circle cx="40" cy="48" r="11"/><circle cx="62" cy="44" r="12"/><circle cx="86" cy="42" r="12"/><circle cx="110" cy="44" r="12"/></g>
+<circle cx="136" cy="40" r="15" fill="#e0115f"/>
+<circle cx="141" cy="35" r="3" fill="#fff"/>
+<path d="M140 25 L146 12 M132 26 L130 12" stroke="#e0115f" stroke-width="2.5" stroke-linecap="round"/>
+<text x="136" y="80" font-size="12" text-anchor="middle" fill="#e0115f" font-weight="700">head = right</text>
+<text x="40" y="80" font-size="12" text-anchor="middle" fill="currentColor">tail = left</text>
+</svg>
+<b>Variable size</b><p>The head grows the window. When a rule breaks, the tail crawls up until it holds again.</p></div>
+<div class="card">
+<svg viewBox="0 0 200 90" role="img" aria-label="Every cell has one arrow in and one arrow out, so each is touched twice">
+<g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="10" y="30" width="180" height="26" rx="3"/><path d="M40 30 V56 M70 30 V56 M100 30 V56 M130 30 V56 M160 30 V56"/></g>
+<g fill="#e0115f"><path d="M20 14 l5 8 l5 -8z M50 14 l5 8 l5 -8z M80 14 l5 8 l5 -8z M110 14 l5 8 l5 -8z M140 14 l5 8 l5 -8z M170 14 l5 8 l5 -8z"/></g>
+<g fill="currentColor"><path d="M20 66 l5 8 l5 -8z M50 66 l5 8 l5 -8z M80 66 l5 8 l5 -8z M110 66 l5 8 l5 -8z M140 66 l5 8 l5 -8z M170 66 l5 8 l5 -8z"/></g>
+<text x="100" y="88" font-size="11" text-anchor="middle" fill="currentColor">each item: in once, out once</text>
+</svg>
+<b>Why it's O(n)</b><p>A <code>while</code> inside a <code>for</code> looks like O(n²), but each item enters once and leaves once: 2n moves in total.</p></div>
+</div>
+
+<div class="two" style="margin-top:20px">
+<div class="demo">
+<h3>Variable window: longest stretch with no repeated letter</h3>
+<p style="margin:0">String <code>"abcbdeaf"</code>. The rule: no letter twice. Grow on the right; when the new letter is already inside, shrink from the left until it isn't.</p>
+<div class="arr" id="vwArr"></div>
+<div style="font-size:14px;color:var(--soft);margin-top:8px">letters in window</div>
+<div class="seen" id="vwSet"></div>
+<p class="msg" id="vwMsg">Press Step. Each press is one move of the head or the tail.</p>
+<div class="stat"><span>Window length: <b id="vwLen">0</b></span><span>Best: <b id="vwBest">0</b></span></div>
+<div class="row" style="margin-top:12px"><button class="go" id="vwStep">Step</button><button id="vwReset">Reset</button></div>
+</div>
+<div>
+<div class="codebox"><div class="codebar">1. Fixed window: Maximum Average Subarray I (LeetCode 643)<button data-copy>Copy</button></div><pre>def max_average(nums, k):
+    window = sum(nums[:k])            # first window
+    best = window
+    for r in range(k, len(nums)):
+        window += nums[r] - nums[r - k]   # add new, drop old
+        best = max(best, window)
+    return best / k</pre></div>
+<div class="codebox"><div class="codebar">2. Variable window: Longest Substring Without Repeating Characters (3)<button data-copy>Copy</button></div><pre>def length_of_longest_substring(s):
+    seen = set()
+    l = best = 0
+    for r, ch in enumerate(s):        # head moves every time
+        while ch in seen:             # rule broken: tail catches up
+            seen.remove(s[l])
+            l += 1
+        seen.add(ch)
+        best = max(best, r - l + 1)   # window is s[l..r]
+    return best</pre></div>
+</div>
+</div>
+
+<div class="codebox"><div class="codebar">3. Window of counts: Permutation in String (567)<button data-copy>Copy</button></div><pre>from collections import Counter
+
+def check_inclusion(s1, s2):
+    k = len(s1)
+    need = Counter(s1)
+    window = Counter(s2[:k])
+    if window == need:
+        return True
+    for r in range(k, len(s2)):
+        window[s2[r]] += 1            # letter entering
+        window[s2[r - k]] -= 1        # letter leaving
+        if window[s2[r - k]] == 0:
+            del window[s2[r - k]]     # keep the Counters comparable
+        if window == need:
+            return True
+    return False                       # O(n), since the alphabet is fixed at 26</pre></div>
+<p>Say it: the window length is <button class="say" data-say="r minus l plus one">r − l + 1</button>. Forgetting the <strong>+ 1</strong> is the most common sliding-window bug, so say it out loud every time you write it.</p>
+
+<div class="two">
+<div>
+<h3>Today's problems, in order</h3>
+<ol class="probs">
+<li>Best Time to Buy and Sell Stock (LeetCode 121): the window is "cheapest day so far" to today</li>
+<li>Maximum Average Subarray I (643): fixed window</li>
+<li>Longest Substring Without Repeating Characters (3): set plus shrinking tail</li>
+<li>Minimum Size Subarray Sum (209): shrink while the sum is big enough</li>
+<li>Permutation in String (567): fixed window of counts</li>
+<li>Longest Repeating Character Replacement (424): window valid while length − top count ≤ k</li>
+<li>Stretch: Minimum Window Substring (76)</li>
+</ol>
+<p class="note">Warm up first with Container With Most Water (11) and 3Sum (15) from Day 3.</p>
+<h3>How to tell it's a sliding-window problem</h3>
+<ul>
+<li>The answer is a <strong>contiguous</strong> subarray or substring: neighbours, with no gaps.</li>
+<li>It asks for the <strong>longest, shortest, maximum or minimum</strong> such block.</li>
+<li>There's a <strong>rule</strong> the block must keep: no repeats, sum at least a target, at most k changes.</li>
+<li>Brute force would loop over every start and every end.</li>
+</ul>
+</div>
+<div>
+<h3>Recall quiz</h3>
+<details><summary>There's a <code>while</code> loop inside a <code>for</code> loop. Why isn't it O(n²)?</summary><div><p>The <code>while</code> only moves the left pointer, and the left pointer never goes backwards. Across the whole run, it moves at most n times in total. So the work is n (head) + n (tail) = 2n, which is <span class="ans">"O of n"</span>. Saying this unprompted in an interview is a strong signal.</p></div></details>
+<details><summary>Fixed window or variable window: how do you tell?</summary><div><p>If the problem gives you the size (k consecutive items, an anagram of a word of length k), it's fixed. If it asks for the longest or shortest block that keeps a rule, it's variable: grow until the rule breaks, then shrink.</p></div></details>
+<details><summary>Minimum Size Subarray Sum: when does the tail move?</summary><div><p>While the window sum is <em>at least</em> the target. Each time, record the length, then drop the left number to look for something shorter. It's the opposite of Longest Substring, where you shrink when the window becomes <em>invalid</em>.</p></div></details>
+<details><summary>When does sliding window fail on a sum problem?</summary><div><p>When numbers can be <strong>negative</strong>. Then adding a number can lower the sum, so "too big, shrink" no longer makes sense. Use prefix sums with a hash map instead (Subarray Sum Equals K, LeetCode 560).</p></div></details>
+<details><summary>Say the complexity of Permutation in String out loud.</summary><div><p><span class="ans">"O of n time, O of one space."</span> Comparing two Counters costs up to 26 steps, a constant. With an unlimited alphabet you'd say O of n times the alphabet size.</p></div></details>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="day-4-sd">
+<div class="wrap">
+<div class="dayhead"><span class="n">4</span><div><span class="tag sd">System design</span><h2>Load balancers: the traffic controller</h2></div></div>
+<p>On Day 3 you scaled out to many servers. A <strong>load balancer</strong> is what makes that work: clients talk to one address, and it decides which server handles each request. It also checks which servers are healthy, so a crashed one stops getting traffic within seconds.</p>
+<div class="mapwrap scroll">
+<figure style="margin:0;min-width:620px">
+<svg viewBox="0 0 900 270" role="img" aria-label="Clients send requests to one load balancer address. The load balancer sends health checks to three servers; server C fails its check and gets no traffic.">
+<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+<marker id="ap4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e0115f"/></marker></defs>
+<g font-family="Red Hat Text, sans-serif" fill="currentColor" font-size="13">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="30" y="40" width="90" height="44" rx="8"/><rect x="30" y="112" width="90" height="44" rx="8"/><rect x="30" y="184" width="90" height="44" rx="8"/>
+<rect x="320" y="100" width="150" height="68" rx="12"/>
+<rect x="690" y="30" width="150" height="50" rx="8"/><rect x="690" y="110" width="150" height="50" rx="8"/>
+</g>
+<rect x="690" y="190" width="150" height="50" rx="8" fill="none" stroke="#e0115f" stroke-width="2" stroke-dasharray="6 4"/>
+<g text-anchor="middle" font-weight="700" font-size="14">
+<text x="75" y="67">Phone</text><text x="75" y="139">Laptop</text><text x="75" y="211">App</text>
+<text x="395" y="130">Load balancer</text>
+<text x="765" y="60">Server A</text><text x="765" y="140">Server B</text><text x="765" y="220" fill="#e0115f">Server C</text>
+</g>
+<text x="395" y="150" text-anchor="middle" font-size="12" opacity=".75">api.yourapp.com</text>
+<g stroke="currentColor" stroke-width="1.8" fill="none">
+<path d="M120 62 L316 118" marker-end="url(#ah4)"/><path d="M120 134 L316 134" marker-end="url(#ah4)"/><path d="M120 206 L316 152" marker-end="url(#ah4)"/>
+<path d="M470 120 L686 58" marker-end="url(#ah4)"/><path d="M470 136 L686 136" marker-end="url(#ah4)"/>
+</g>
+<path d="M470 156 L686 212" stroke="#e0115f" stroke-width="1.8" stroke-dasharray="5 4" fill="none" marker-end="url(#ap4)"/>
+<path d="M600 200 l14 14 M614 200 l-14 14" stroke="#e0115f" stroke-width="3"/>
+<g font-size="12">
+<text x="160" y="40">one address for everyone</text>
+<text x="520" y="70">requests</text>
+<text x="520" y="232" fill="#e0115f" font-weight="700">GET /health: no reply</text>
+<text x="520" y="250" fill="#e0115f">removed until it recovers</text>
+<text x="395" y="196" text-anchor="middle">also ends HTTPS (TLS)</text>
+</g>
+</g>
+</svg>
+</figure>
+</div>
+<figcaption>Clients only know the load balancer's address. It pings each server's health endpoint every few seconds and stops sending traffic to one that fails, then adds it back once it passes again.</figcaption>
+
+<div class="two" style="margin-top:24px">
+<div class="demo">
+<h3>Try the routing rules</h3>
+<p style="margin:0">Server C is a smaller machine: it works at half speed. Requests take different amounts of work. Send traffic and watch where it piles up.</p>
+<div class="row" style="margin-top:12px" role="group" aria-label="Routing rule">
+<button class="lbAlg go" data-alg="rr">Round robin</button>
+<button class="lbAlg" data-alg="wrr">Weighted</button>
+<button class="lbAlg" data-alg="lc">Least connections</button>
+<button class="lbAlg" data-alg="hash">IP hash</button>
+</div>
+<div id="lbRows" style="margin-top:14px"></div>
+<p class="msg" id="lbMsg">Pick a rule, then send requests.</p>
+<div class="row"><button class="go" id="lbOne">Send 1</button><button id="lbTen">Send 10</button><button id="lbKill">Crash server B</button><button id="lbReset">Reset</button></div>
+</div>
+<div>
+<h3>The four routing rules</h3>
+<table class="stack">
+<thead><tr><th>Rule</th><th>How it picks</th><th>Watch out</th></tr></thead>
+<tbody>
+<tr><td>Round robin</td><td>A, B, C, A, B, C…</td><td>Ignores that C is slower, so C's queue grows</td></tr>
+<tr><td>Weighted round robin</td><td>Bigger servers get more turns: A, A, B, B, C</td><td>Weights are guesses; they don't see slow requests</td></tr>
+<tr><td>Least connections</td><td>The server with the fewest requests in progress</td><td>Usually the best default when requests vary</td></tr>
+<tr><td>IP hash</td><td>Hash the client's IP, so the same client lands on the same server</td><td>Adding or removing a server reshuffles clients (Day 13 fixes this)</td></tr>
+</tbody></table>
+<h3>Layer 4 vs layer 7</h3>
+<table class="stack">
+<thead><tr><th></th><th>Layer 4 (transport)</th><th>Layer 7 (application)</th></tr></thead>
+<tbody>
+<tr><td>Sees</td><td>IP addresses and ports only</td><td>The full HTTP request: URL, headers, cookies</td></tr>
+<tr><td>Can route by</td><td>Connection</td><td><code>/api</code> to one pool, <code>/images</code> to another</td></tr>
+<tr><td>Speed</td><td>Faster, less work per request</td><td>Slower, but far more flexible</td></tr>
+<tr><td>Examples</td><td>AWS NLB</td><td>AWS ALB, nginx, HAProxy, Cloudflare</td></tr>
+</tbody></table>
+</div>
+</div>
+
+<div class="two">
+<div>
+<h3>What to say in the interview</h3>
+<div class="lines">
+<div class="line"><span>"Traffic goes through a layer 7 load balancer using least connections, with health checks every few seconds."</span><button class="say" data-say="Traffic goes through a layer seven load balancer, using least connections, with health checks every few seconds.">Hear it</button></div>
+<div class="line"><span>"The load balancer runs as a redundant pair, so it isn't a single point of failure."</span><button class="say" data-say="The load balancer runs as a redundant pair, so it isn't a single point of failure.">Hear it</button></div>
+</div>
+<p>Words worth saying right: <button class="say" data-say="H A proxy">HAProxy</button> is said "H-A proxy", <button class="say" data-say="engine X">nginx</button> is said "engine-X", and <button class="say" data-say="T L S termination">TLS termination</button> means the load balancer decrypts HTTPS so the servers behind it don't have to.</p>
+<p class="hook">Drawing exercise: redraw today's picture with health checks, then add the load balancer to your Day 1 map. Which box on that map now needs a backup?</p>
+</div>
+<div>
+<h3>Recall quiz</h3>
+<details><summary>Round robin and one server is half as fast. What happens?</summary><div><p>It gets the same number of requests as the others but finishes them half as quickly, so requests pile up on it and those users see slow responses. Weighted round robin or least connections fixes it.</p></div></details>
+<details><summary>How does the load balancer know a server is dead?</summary><div><p>Health checks: it calls something like <code>GET /health</code> every few seconds. After a set number of failures in a row it stops routing there, and after some passes it adds the server back. A good health endpoint also checks the server can reach its database.</p></div></details>
+<details><summary>Isn't the load balancer itself a single point of failure?</summary><div><p>Yes, unless you run two. A common setup is an active and a standby sharing one floating IP address; if the active one dies, the standby takes over the address. Cloud load balancers do this for you across several machines.</p></div></details>
+<details><summary>Why can IP hash be a problem when you add a fourth server?</summary><div><p>The server is chosen by <code>hash(ip) % number_of_servers</code>. Change the count from 3 to 4 and most clients map to a different server, losing anything cached for them there. Consistent hashing, on Day 13, moves only about a quarter of them.</p></div></details>
+<details><summary>What's DNS load balancing?</summary><div><p>DNS returns different IP addresses to different users, often the nearest data centre. It spreads traffic across regions, while a regular load balancer spreads it across servers inside one region.</p></div></details>
+</div>
+</div>
+<div class="done-row"><input type="checkbox" id="done-4" data-day="4"><label for="done-4">Day 4 done: I solved problems 1 to 5, said the complexities out loud, and redrew the caterpillar and the load balancer</label></div>
+</div>
+</section>
 </main>
 
 <section class="band wl-band" id="waitlist">
@@ -676,7 +907,7 @@ def group_anagrams(words):
 </div>
 </section>
 
-<footer class="band"><div class="wrap"><p>Tomorrow, Day 4: sliding window, plus load balancers. Start with the Day 3 quiz, cold, and say every complexity out loud.</p>
+<footer class="band"><div class="wrap"><p>Tomorrow, Day 5: stacks, plus caching. Start with the Day 4 quiz, cold, and explain out loud why sliding window is O(n).</p>
 <a class="footer-cta" href="#waitlist">Get notified when Days 8 to 30 open</a></div></footer>
 
 <script src="js/config.js"></script>

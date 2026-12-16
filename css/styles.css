@@ -193,3 +193,21 @@ form.wl .fine{font-size:13px;color:var(--soft);margin:0}
 :root[data-theme=dark] .wl-msg.ok{color:#5fe0a0}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .wl-msg.ok{color:#5fe0a0}}
 .footer-cta{display:inline-block;margin-top:6px;color:#fff;font-weight:700}
+/* day 4: windows */
+.cell.in .v{background:var(--blue);border-color:var(--blue);color:#fff}
+.cell.add .v{box-shadow:0 0 0 3px var(--acc)}
+.cell.drop .v{text-decoration:line-through;opacity:.5}
+.cell.head .v{border-color:var(--acc);border-style:dashed}
+.cell.chr{width:48px}
+/* day 4: load balancer sim */
+.lbAlg{min-height:40px;padding:6px 12px;font-size:15px}
+.lbr{display:grid;grid-template-columns:96px minmax(0,1fr) 76px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lbr b{font-family:"Red Hat Display"}
+.lbr small{display:block;color:var(--soft);font-size:13px}
+.lbr .q{display:flex;gap:3px;flex-wrap:wrap;min-height:22px;font-style:normal}
+.lbr .q i{display:block;height:20px;border-radius:3px;background:var(--blue)}
+.lbr .q i.new{background:var(--acc)}
+.lbr.down b,.lbr.down small{color:var(--acc)}
+.lbr.down .q::after{content:"offline";color:var(--acc);font-weight:700;font-size:14px}
+.lbr .h{text-align:right;font-size:14px;color:var(--soft)}
+.lbr .h b{display:block;font-size:20px;color:var(--ink)}

@@ -18,7 +18,7 @@ const plan=[
 ["Week 4","Dynamic programming and mocks",[
 ["DP: 1D","Search and typeahead"],["DP: 1D, harder","Object storage"],["DP: 2D grids","WebSockets and real-time"],["DP: strings","Design: chat app"],["Bits and math","Design: live price ticker"],["Mock DSA interview","Design: payments"],["Mock DSA interview","Framework drill"],["Fix weak spots","Fix weak spots",1],["Full mock interview","Full mock interview",1]]]
 ];
-const ready=new Set([1,2,3]);
+const ready=new Set([1,2,3,4]);
 const FREE_DAYS=7;   // days 1-7 are the free week; later days point to the waitlist
 let done=new Set();
 try{done=new Set(JSON.parse(localStorage.getItem('dsa30-done')||'[]'))}catch(e){}
@@ -187,6 +187,77 @@ function scDraw(){
  document.getElementById('scUp').innerHTML=mult<=1?'One small server is enough. Scaling up is the simple choice here, but you have no backup.':mult<=32?`One machine about <strong>${Math.ceil(mult)}× bigger</strong> than a small server. It works, but if it crashes, <span class="bad">100% of traffic fails</span>.`:`<span class="bad">No single machine is this big.</span> You'd need about ${Math.ceil(mult)}× a small server; past about 32× you have to scale out.`;
 }
 scR.addEventListener('input',scDraw);scDraw();
+
+/* Day 4: fixed sliding window, biggest sum of 3 */
+const fwN=[2,1,5,1,3,2,9,1],fwK=3;let fwS,fwSum,fwBest;
+const fwArr=document.getElementById('fwArr'),fwMsg=document.getElementById('fwMsg');
+function fwDraw(moved){
+ fwArr.innerHTML=fwN.map((v,i)=>{let c='cell';const inW=i>=fwS&&i<fwS+fwK;if(inW)c+=' in';if(moved&&i===fwS+fwK-1)c+=' add';if(moved&&i===fwS-1)c+=' drop';const p=i===fwS?'L':i===fwS+fwK-1?'R':'';return `<div class="${c}"><div class="ptr">${p}</div><div class="v">${v}</div><div class="ix">i=${i}</div></div>`}).join('');
+ document.getElementById('fwSum').textContent=fwSum;document.getElementById('fwBest').textContent=fwBest;
+}
+function fwReset(){fwS=0;fwSum=fwN.slice(0,fwK).reduce((a,b)=>a+b,0);fwBest=fwSum;fwMsg.textContent=`The first window is 2 + 1 + 5 = ${fwSum}. Press Slide.`;fwDraw(false)}
+document.getElementById('fwStep').addEventListener('click',()=>{
+ if(fwS+fwK>=fwN.length){fwMsg.innerHTML=`The window reached the end. Best sum: <strong>${fwBest}</strong>, using one addition and one subtraction per slide.`;return}
+ const out=fwN[fwS],inn=fwN[fwS+fwK];fwS++;const old=fwSum;fwSum=old+inn-out;const better=fwSum>fwBest;fwBest=Math.max(fwBest,fwSum);
+ fwMsg.innerHTML=`${old} + ${inn} (entering) − ${out} (leaving) = <strong>${fwSum}</strong>.`+(better?' A new best!':'');
+ fwDraw(true);
+});
+document.getElementById('fwReset').addEventListener('click',fwReset);fwReset();
+
+/* Day 4: variable sliding window, longest run with no repeated letter */
+const vwS='abcbdeaf';let vwL,vwR,vwSet,vwBest;
+const vwArr=document.getElementById('vwArr'),vwMsg=document.getElementById('vwMsg');
+function vwDraw(){
+ vwArr.innerHTML=[...vwS].map((ch,i)=>{let c='cell chr';if(i>=vwL&&i<vwR)c+=' in';else if(i<vwL)c+=' out';if(i===vwR)c+=' head';const p=[i===vwL?'tail':'',i===vwR?'head':''].filter(Boolean).join(' ');return `<div class="${c}"><div class="ptr">${p}</div><div class="v">${ch}</div><div class="ix">${i}</div></div>`}).join('');
+ document.getElementById('vwSet').innerHTML=vwSet.size?[...vwSet].map(c=>`<span class="chip">${c}</span>`).join(''):'<span class="note">empty</span>';
+ document.getElementById('vwLen').textContent=vwR-vwL;document.getElementById('vwBest').textContent=vwBest;
+}
+function vwReset(){vwL=0;vwR=0;vwSet=new Set();vwBest=0;vwMsg.textContent='Press Step. Each press is one move of the head or the tail.';vwDraw()}
+document.getElementById('vwStep').addEventListener('click',()=>{
+ if(vwR>=vwS.length){vwMsg.innerHTML=`Done. The longest stretch is <strong>${vwBest}</strong> letters. The head moved ${vwS.length} times and the tail ${vwL} times: O(n).`;return}
+ const ch=vwS[vwR];
+ if(vwSet.has(ch)){const drop=vwS[vwL];vwSet.delete(drop);vwL++;vwMsg.innerHTML=`"${ch}" is already in the window, so the rule is broken. The tail moves up and drops "${drop}".`}
+ else{vwSet.add(ch);vwR++;const len=vwR-vwL,better=len>vwBest;vwBest=Math.max(vwBest,len);vwMsg.innerHTML=`"${ch}" is new. The head moves on; the window "${vwS.slice(vwL,vwR)}" has length ${len}.`+(better?' A new best!':'')}
+ vwDraw();
+});
+document.getElementById('vwReset').addEventListener('click',vwReset);vwReset();
+
+/* Day 4: load balancer routing rules */
+const lbWork=[3,6,2,5,8,3,2,6,4,7,2,5,6,3,4,5];
+const lbIPs=['10.0.0.7','10.0.0.12','10.0.0.31','10.0.0.44','10.0.0.58'];
+let lbAlg='rr',lbSrv,lbCount,lbRR,lbLast;
+const lbRows=document.getElementById('lbRows'),lbMsg=document.getElementById('lbMsg'),lbKill=document.getElementById('lbKill');
+function lbReset(){lbSrv=[{n:'A',spd:2,w:2,up:true,act:[],done:0},{n:'B',spd:2,w:2,up:true,act:[],done:0},{n:'C',spd:1,w:1,up:true,act:[],done:0}];lbCount=0;lbRR=0;lbLast=-1;lbKill.textContent='Crash server B';lbMsg.textContent='Pick a rule, then send requests.';lbDraw()}
+function lbDraw(){
+ lbRows.innerHTML=lbSrv.map((s,i)=>`<div class="lbr${s.up?'':' down'}"><div><b>Server ${s.n}</b><small>${s.spd<2?'half speed':'full speed'}</small></div><div class="q" aria-label="${s.act.length} requests in progress">${s.up?s.act.map((r,j)=>`<i class="${i===lbLast&&j===s.act.length-1?'new':''}" style="width:${Math.max(6,Math.ceil(r)*6)}px" title="${Math.ceil(r)} units of work left"></i>`).join(''):''}</div><div class="h"><b>${s.act.length}</b>in progress</div></div>`).join('');
+}
+function lbPick(up,ip){
+ if(lbAlg==='rr'){const s=up[lbRR%up.length];lbRR++;return [s,'its turn in the rotation']}
+ if(lbAlg==='wrr'){const seq=[];up.forEach(s=>{for(let k=0;k<s.w;k++)seq.push(s)});const s=seq[lbRR%seq.length];lbRR++;return [s,`weights A 2, B 2, C 1`]}
+ if(lbAlg==='lc'){let s=up[0];up.forEach(x=>{if(x.act.length<s.act.length)s=x});return [s,`it had the fewest in progress (${s.act.length})`]}
+ const h=[...ip].reduce((a,c)=>a+c.charCodeAt(0),0);const s=up[h%up.length];return [s,`hash(${ip}) % ${up.length} servers = ${h%up.length}`];
+}
+function lbSend(){
+ lbSrv.forEach(s=>{if(!s.up)return;let budget=s.spd;while(budget>0&&s.act.length){const take=Math.min(budget,s.act[0]);s.act[0]-=take;budget-=take;if(s.act[0]<=0){s.act.shift();s.done++}}});
+ const up=lbSrv.filter(s=>s.up);
+ const ip=lbIPs[lbCount%lbIPs.length],work=lbWork[lbCount%lbWork.length];lbCount++;
+ const [s,why]=lbPick(up,ip);s.act.push(work);lbLast=lbSrv.indexOf(s);
+ return `Request ${lbCount} from ${ip} (${work} units of work) went to <strong>server ${s.n}</strong>: ${why}.`;
+}
+document.querySelectorAll('.lbAlg').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.lbAlg').forEach(x=>x.classList.toggle('go',x===b));
+ lbAlg=b.dataset.alg;const keep=!lbSrv[1].up;lbReset();if(keep){lbSrv[1].up=false;lbKill.textContent='Restart server B';lbDraw()}
+ lbMsg.textContent=`Rule: ${b.textContent}. Send some requests.`;
+}));
+document.getElementById('lbOne').addEventListener('click',()=>{lbMsg.innerHTML=lbSend();lbDraw()});
+document.getElementById('lbTen').addEventListener('click',()=>{let m='';for(let i=0;i<10;i++)m=lbSend();const c=lbSrv[2];lbMsg.innerHTML=m+(c.up&&c.act.length>=Math.max(...lbSrv.filter(s=>s.n!=='C'&&s.up).map(s=>s.act.length),0)+2?(lbAlg==='hash'?' IP hash sends each client to a fixed server, and here several clients hash to the slow server C, so it gets swamped.':' Notice the queue building up on the slow server C.'):'');lbDraw()});
+lbKill.addEventListener('click',()=>{
+ const b=lbSrv[1];
+ if(b.up){const lost=b.act.length;b.up=false;b.act=[];lbKill.textContent='Restart server B';lbMsg.innerHTML=`Server B crashed. Its health check fails, so new requests skip it.`+(lost?` The ${lost} request${lost>1?'s':''} it was handling failed; clients would retry.`:'')+(lbAlg==='hash'?' With IP hash, clients that were on B now land on different servers.':'')}
+ else{b.up=true;lbKill.textContent='Crash server B';lbMsg.textContent='Server B passes its health checks again and is back in rotation.'}
+ lbDraw();
+});
+document.getElementById('lbReset').addEventListener('click',lbReset);lbReset();
 
 /* Waitlist form: posts to the endpoint set in js/config.js */
 const wlForm=document.getElementById('wlForm');
