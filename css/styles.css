@@ -140,3 +140,30 @@ hr{border:0;border-top:1px solid var(--line);margin:40px 0}
 footer{background:var(--band);color:#c9d4f2;font-size:15px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.rr{grid-template-columns:78px minmax(0,1fr) 80px}.lr{grid-template-columns:minmax(0,1fr) 64px}.lr .trk{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rr .bar{transition:none}}
+/* say-it buttons: click to hear the pronunciation */
+button.say{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;margin:2px 0;border:1.5px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);font:500 15px "Red Hat Mono",ui-monospace,monospace;vertical-align:middle}
+button.say svg{width:15px;height:15px;flex:none;color:var(--acc)}
+button.say:hover{border-color:var(--acc)}
+button.say.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button.say.on svg{color:#fff}
+.q{font-style:italic;font-weight:500}
+.saytbl td:first-child{white-space:nowrap}
+.lines{display:grid;gap:10px;margin:12px 0}
+.line{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.line span{flex:1 1 260px}
+/* two pointers */
+.cell .ptr{font:700 13px "Red Hat Display";height:18px;color:var(--acc)}
+.cell.l .v,.cell.r .v{border-color:var(--acc)}
+.cell.out .v{opacity:.35}
+#cwSvg{width:100%;height:auto;display:block;color:var(--ink);margin-top:10px}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px;font-size:15px}
+.stat b{font-family:"Red Hat Display";font-size:22px;color:var(--acc)}
+/* scaling */
+.fleet{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;min-height:30px}
+.srv{width:22px;height:28px;border-radius:4px;background:var(--blue);position:relative}
+.srv::after{content:"";position:absolute;left:4px;right:4px;top:6px;height:3px;background:var(--panel);box-shadow:0 7px 0 var(--panel)}
+.srv.spare{background:transparent;border:2px dashed var(--acc)}
+.srv.spare::after{display:none}
+.verdict{margin-top:10px;font-size:15px}
+.bad{color:var(--acc);font-weight:700}
+.rr .lab{white-space:nowrap;font-size:13px}

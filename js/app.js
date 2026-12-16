@@ -18,7 +18,7 @@ const plan=[
 ["Week 4","Dynamic programming and mocks",[
 ["DP: 1D","Search and typeahead"],["DP: 1D, harder","Object storage"],["DP: 2D grids","WebSockets and real-time"],["DP: strings","Design: chat app"],["Bits and math","Design: live price ticker"],["Mock DSA interview","Design: payments"],["Mock DSA interview","Framework drill"],["Fix weak spots","Fix weak spots",1],["Full mock interview","Full mock interview",1]]]
 ];
-const ready=new Set([1,2]);
+const ready=new Set([1,2,3]);
 let done=new Set();
 try{done=new Set(JSON.parse(localStorage.getItem('dsa30-done')||'[]'))}catch(e){}
 const save=()=>{try{localStorage.setItem('dsa30-done',JSON.stringify([...done]))}catch(e){}};
@@ -109,6 +109,83 @@ function calc(){
  document.getElementById('oSay').innerHTML=`At about 1,000 requests per second per server, that's <strong>${servers} app server${servers>1?'s':''}</strong> at peak, plus at least one spare so a crash doesn't take you down.`;
 }
 [cD,cR,cP].forEach(e=>e.addEventListener('input',calc));calc();
+
+/* Say-it buttons: speak the pronunciation with the browser's voice */
+const spk='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const canSpeak='speechSynthesis' in window;
+document.querySelectorAll('button.say').forEach(b=>{
+ b.insertAdjacentHTML('afterbegin',spk);
+ b.setAttribute('aria-label','Hear: '+b.dataset.say);
+ if(!canSpeak){b.title='Your browser has no speech voice; read the words instead';return}
+ b.addEventListener('click',()=>{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='en-US';u.rate=0.9;
+  document.querySelectorAll('button.say.on').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');u.onend=u.onerror=()=>b.classList.remove('on');
+  speechSynthesis.speak(u);
+ });
+});
+
+/* Day 3: two pointers on a sorted array */
+const tpNums=[1,3,4,6,8,11,15],tpT=10;let tpL,tpR,tpDone,tpN;
+const tpArr=document.getElementById('tpArr'),tpMsg=document.getElementById('tpMsg'),tpCount=document.getElementById('tpCount');
+function tpDraw(win){
+ tpArr.innerHTML=tpNums.map((v,i)=>{let c='cell';if(win&&(i===tpL||i===tpR))c+=' win';else if(i===tpL)c+=' l';else if(i===tpR)c+=' r';if(i<tpL||i>tpR)c+=' out';const p=i===tpL&&i===tpR?'L R':i===tpL?'L':i===tpR?'R':'';return `<div class="${c}"><div class="ptr">${p}</div><div class="v">${v}</div><div class="ix">i=${i}</div></div>`}).join('');
+ tpCount.textContent=tpN;
+}
+function tpReset(){tpL=0;tpR=tpNums.length-1;tpDone=false;tpN=0;tpMsg.textContent='L starts at the smallest number, R at the biggest. Press Step.';tpDraw(false)}
+document.getElementById('tpStep').addEventListener('click',()=>{
+ if(tpDone||tpL>=tpR)return;
+ const a=tpNums[tpL],b=tpNums[tpR],s=a+b;tpN++;
+ if(s===tpT){tpDone=true;tpMsg.innerHTML=`${a} + ${b} = <strong>${s}</strong>. Found it: indices [${tpL}, ${tpR}], after only ${tpN} sums.`;tpDraw(true);return}
+ if(s>tpT){tpMsg.innerHTML=`${a} + ${b} = ${s}, <strong>too big</strong>. ${b} is too big even with the smallest number left, so drop it: R moves left.`;tpR--}
+ else{tpMsg.innerHTML=`${a} + ${b} = ${s}, <strong>too small</strong>. ${a} is too small even with the biggest number left, so drop it: L moves right.`;tpL++}
+ tpDraw(false);
+});
+document.getElementById('tpReset').addEventListener('click',tpReset);tpReset();
+
+/* Day 3: container with most water */
+const cwH=[1,8,6,2,5,4,8,3,7];let cwL,cwR,cwBest,cwStarted;
+const cwSvg=document.getElementById('cwSvg'),cwMsg=document.getElementById('cwMsg');
+const cwX=i=>24+i*38,cwU=19,cwBase=178;
+function cwDraw(){
+ let h='';
+ if(cwStarted&&cwL<cwR){const lv=Math.min(cwH[cwL],cwH[cwR]);h+=`<rect x="${cwX(cwL)+14}" y="${cwBase-lv*cwU}" width="${cwX(cwR)-cwX(cwL)}" height="${lv*cwU}" fill="#2b9bd6" opacity=".45"/>`}
+ cwH.forEach((v,i)=>{
+  const act=cwStarted&&(i===cwL||i===cwR);
+  h+=`<rect x="${cwX(i)}" y="${cwBase-v*cwU}" width="28" height="${v*cwU}" rx="3" fill="${act?'#e0115f':'currentColor'}" opacity="${act?1:.35}"/>`;
+  h+=`<text x="${cwX(i)+14}" y="${cwBase+16}" text-anchor="middle" font-size="12" fill="currentColor">${v}</text>`;
+  if(act)h+=`<text x="${cwX(i)+14}" y="${cwBase+32}" text-anchor="middle" font-size="13" font-weight="700" fill="#e0115f">${i===cwL?'L':'R'}</text>`;
+ });
+ h+=`<line x1="16" y1="${cwBase}" x2="356" y2="${cwBase}" stroke="currentColor" stroke-width="1.5"/>`;
+ cwSvg.innerHTML=h;
+}
+function cwReset(){cwL=0;cwR=cwH.length-1;cwBest=0;cwStarted=false;cwMsg.textContent='Press Step to measure the first pair.';document.getElementById('cwNow').textContent='0';document.getElementById('cwBest').textContent='0';cwDraw()}
+document.getElementById('cwStep').addEventListener('click',()=>{
+ if(cwL>=cwR){cwMsg.innerHTML=`The pointers met. The answer is <strong>${cwBest}</strong>, found in one pass: O(n), said "O of n".`;return}
+ if(!cwStarted){cwStarted=true}
+ const w=cwR-cwL,lv=Math.min(cwH[cwL],cwH[cwR]),area=w*lv;
+ cwBest=Math.max(cwBest,area);
+ document.getElementById('cwNow').textContent=area;document.getElementById('cwBest').textContent=cwBest;
+ cwDraw();
+ const moveL=cwH[cwL]<cwH[cwR];
+ cwMsg.innerHTML=`Width ${w} × height ${lv} = <strong>${area}</strong>. `+(moveL?`Left wall (${cwH[cwL]}) is shorter, so L moves right.`:cwH[cwL]===cwH[cwR]?`Walls are equal, so either can move; R moves left.`:`Right wall (${cwH[cwR]}) is shorter, so R moves left.`);
+ moveL?cwL++:cwR--;
+});
+document.getElementById('cwReset').addEventListener('click',cwReset);cwReset();
+
+/* Day 3: scale up vs scale out */
+const scR=document.getElementById('scRps'),scVal=document.getElementById('scVal');
+function scDraw(){
+ const rps=Math.round(Math.pow(10,2+scR.value/100*3.3)/100)*100||100;
+ scVal.textContent=rps.toLocaleString();
+ const need=Math.max(1,Math.ceil(rps/1000)),shown=Math.min(need,60);
+ document.getElementById('scFleet').innerHTML='<span class="srv"></span>'.repeat(shown)+(need>shown?`<span class="note" style="align-self:center">+${(need-shown).toLocaleString()} more</span>`:'')+'<span class="srv spare" title="spare"></span>';
+ document.getElementById('scOut').innerHTML=`<strong>${need} server${need>1?'s':''} plus 1 spare.</strong> If one crashes you lose ${(p=>p<10?p.toFixed(1):Math.round(p))(100/(need+1))}% of capacity, and the spare covers it.`;
+ const mult=rps/1000;
+ document.getElementById('scUp').innerHTML=mult<=1?'One small server is enough. Scaling up is the simple choice here, but you have no backup.':mult<=32?`One machine about <strong>${Math.ceil(mult)}× bigger</strong> than a small server. It works, but if it crashes, <span class="bad">100% of traffic fails</span>.`:`<span class="bad">No single machine is this big.</span> You'd need about ${Math.ceil(mult)}× a small server; past about 32× you have to scale out.`;
+}
+scR.addEventListener('input',scDraw);scDraw();
 
 /* Copy buttons */
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
