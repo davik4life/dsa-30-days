@@ -21,5 +21,5 @@ window.DSA30_CONFIG = {
    * code is stored here, so the code itself isn't in the repository.
    * Leave it empty to turn owner access off. See README.md, "Owner access".
    */
-  ownerKeyHash: ''
+  ownerKeyHash: 'b18a5e6b50af3073f63ac2c4ee837a7c9c6f06d7e91206980283509e3738311e'
 };
