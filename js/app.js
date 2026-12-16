@@ -9,7 +9,7 @@ const cellObserver=new MutationObserver(labelCells);
 cellObserver.observe(document.body,{childList:true,subtree:true});
 
 const plan=[
-["Week 1","Core patterns",[
+["Week 1","Core patterns. Free for everyone",[
 ["Big-O","The map of a web app"],["Arrays and hashing","Latency and estimates"],["Two pointers","Scaling up vs out"],["Sliding window","Load balancers"],["Stack","Caching"],["Binary search","CDNs"],["Review: 10 mixed problems","Design: URL shortener",1]]],
 ["Week 2","Trees and linked data",[
 ["Linked lists","SQL vs NoSQL"],["Trees: depth-first","Database indexes"],["Trees: breadth-first","Replication"],["Binary search trees","Sharding"],["Heaps and top-K","CAP and consistency"],["Tries","Consistent hashing"],["Review: 10 mixed problems","Design: rate limiter",1]]],
@@ -19,13 +19,14 @@ const plan=[
 ["DP: 1D","Search and typeahead"],["DP: 1D, harder","Object storage"],["DP: 2D grids","WebSockets and real-time"],["DP: strings","Design: chat app"],["Bits and math","Design: live price ticker"],["Mock DSA interview","Design: payments"],["Mock DSA interview","Framework drill"],["Fix weak spots","Fix weak spots",1],["Full mock interview","Full mock interview",1]]]
 ];
 const ready=new Set([1,2,3]);
+const FREE_DAYS=7;   // days 1-7 are the free week; later days point to the waitlist
 let done=new Set();
 try{done=new Set(JSON.parse(localStorage.getItem('dsa30-done')||'[]'))}catch(e){}
 const save=()=>{try{localStorage.setItem('dsa30-done',JSON.stringify([...done]))}catch(e){}};
 const weeks=document.getElementById('weeks');
 function drawPlan(){
  let n=0;
- weeks.innerHTML=plan.map(([w,sub,days])=>`<div class="week"><div class="wl">${w}<small>${sub}</small></div><div class="days">${days.map(([d,s,rev])=>{n++;const cls=['day',ready.has(n)?'ready':'',rev?'review':'',done.has(n)?'done':''].join(' ');const tagn=ready.has(n)?'a':'div';const href=ready.has(n)?` href="#day-${n}"`:'';return `<${tagn} class="${cls}"${href}><b>Day ${n}</b><div class="d">${d}</div><div class="s">${s}</div></${tagn}>`}).join('')}</div></div>`).join('');
+ weeks.innerHTML=plan.map(([w,sub,days])=>`<div class="week"><div class="wl">${w}<small>${sub}</small></div><div class="days">${days.map(([d,s,rev])=>{n++;const soon=n>FREE_DAYS;const cls=['day',ready.has(n)?'ready':'',soon?'soon':'',rev?'review':'',done.has(n)?'done':''].join(' ');const link=ready.has(n)?'#day-'+n:soon?'#waitlist':'';const tagn=link?'a':'div';const href=link?` href="${link}"`:'';return `<${tagn} class="${cls}"${href}><b>Day ${n}</b><div class="d">${d}</div><div class="s">${s}</div></${tagn}>`}).join('')}</div></div>`).join('');
  document.getElementById('progTxt').textContent=`${done.size} of 30 days done`;
  document.getElementById('progFill').style.width=(done.size/30*100)+'%';
 }
@@ -186,6 +187,35 @@ function scDraw(){
  document.getElementById('scUp').innerHTML=mult<=1?'One small server is enough. Scaling up is the simple choice here, but you have no backup.':mult<=32?`One machine about <strong>${Math.ceil(mult)}× bigger</strong> than a small server. It works, but if it crashes, <span class="bad">100% of traffic fails</span>.`:`<span class="bad">No single machine is this big.</span> You'd need about ${Math.ceil(mult)}× a small server; past about 32× you have to scale out.`;
 }
 scR.addEventListener('input',scDraw);scDraw();
+
+/* Waitlist form: posts to the endpoint set in js/config.js */
+const wlForm=document.getElementById('wlForm');
+if(wlForm){
+ const endpoint=((window.DSA30_CONFIG||{}).waitlistEndpoint||'').trim();
+ const wlMsg=document.getElementById('wlMsg'),wlBtn=document.getElementById('wlBtn'),wlEmail=document.getElementById('wlEmail');
+ const say=(t,cls)=>{wlMsg.textContent=t;wlMsg.className='wl-msg'+(cls?' '+cls:'')};
+ let joined=false;
+ try{joined=localStorage.getItem('dsa30-waitlist')==='1'}catch(e){}
+ if(joined)say("You're on the waitlist. We'll email you when Days 8 to 30 open.",'ok');
+ wlForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=wlEmail.value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say('Please enter a valid email address.','err');wlEmail.focus();return}
+  if(!/^https:\/\//.test(endpoint)){say("Sign-ups aren't open yet. Please check back soon.",'err');return}
+  wlBtn.disabled=true;wlBtn.textContent='Joining…';say('');
+  try{
+   const res=await fetch(endpoint,{method:'POST',body:new FormData(wlForm),headers:{Accept:'application/json'}});
+   if(!res.ok)throw new Error('status '+res.status);
+   wlForm.reset();
+   try{localStorage.setItem('dsa30-waitlist','1')}catch(e){}
+   say("You're on the list. We'll email you when Days 8 to 30 open.",'ok');
+  }catch(err){
+   say("That didn't go through. Check your connection and try again.",'err');
+  }finally{
+   wlBtn.disabled=false;wlBtn.textContent='Join the waitlist';
+  }
+ });
+}
 
 /* Copy buttons */
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{

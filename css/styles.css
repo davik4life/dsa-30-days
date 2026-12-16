@@ -167,3 +167,29 @@ button.say.on svg{color:#fff}
 .verdict{margin-top:10px;font-size:15px}
 .bad{color:var(--acc);font-weight:700}
 .rr .lab{white-space:nowrap;font-size:13px}
+/* free week and waitlist */
+.day.soon{background:#102657;border:2px dashed #2c4a8f}
+.day.soon b::after{content:" · join the waitlist";color:#ff8fb6}
+.day.soon.review{background:#5c1235;border-color:#a8285e}
+a.day.soon:hover,a.day.soon:focus-visible{border-color:var(--acc)}
+.wl-band{background:#c80e54;color:#fff}
+.wl-band h2{color:#fff}
+.wl-band p{color:#ffe3ee}
+.wl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(20px,3vw,44px);align-items:center}
+.wl-list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.wl-list li{padding-left:28px;position:relative;color:#fff}
+.wl-list li::before{content:"";position:absolute;left:0;top:.45em;width:16px;height:9px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg)}
+form.wl{background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(18px,2.6vw,28px);display:grid;gap:14px;box-shadow:0 18px 40px rgba(60,0,25,.25)}
+form.wl label{display:grid;gap:6px;font-weight:700;font-size:15px}
+form.wl input,form.wl select{width:100%;font:inherit;font-size:16px;min-height:48px;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+form.wl select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+form.wl .opt{font-weight:500;color:var(--soft)}
+form.wl button{width:100%;min-height:50px;font-size:17px}
+form.wl .fine{font-size:13px;color:var(--soft);margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.wl-msg{margin:0;font-weight:700;min-height:1.4em}
+.wl-msg.ok{color:#0f8a4f}
+.wl-msg.err{color:var(--acc)}
+:root[data-theme=dark] .wl-msg.ok{color:#5fe0a0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .wl-msg.ok{color:#5fe0a0}}
+.footer-cta{display:inline-block;margin-top:6px;color:#fff;font-weight:700}

@@ -17,11 +17,11 @@
 <p class="lede">Each day has one algorithm pattern (about 90 minutes) and one system-design idea (about 45 minutes). Every lesson starts with a picture you can redraw from memory, because a picture you can redraw is something you actually understand.</p>
 <div class="prog"><span id="progTxt">0 of 30 days done</span><div class="bar"><div class="fill" id="progFill"></div></div></div>
 <div class="weeks" id="weeks"></div>
-<p class="note" style="color:#9fb3e8;margin-top:18px">Pink-bordered days have a lesson on this page. Lessons for the later days get added as you finish these. Tick a day off at the end of its lesson; ticks are saved in this browser only.</p>
+<p class="note" style="color:#9fb3e8;margin-top:18px">Week 1 is free. Pink-bordered days have a lesson ready now; dashed days open later, and you can join the waitlist to hear first. Tick a day off at the end of its lesson; ticks are saved in this browser only.</p>
 </div>
 </header>
 
-<nav><div class="scroll"><a href="#plan">Roadmap</a><a href="#method">How to make it stick</a><a href="#day-1">Day 1: Big-O</a><a href="#day-1-sd">Day 1: The map</a><a href="#day-2">Day 2: Hashing</a><a href="#day-2-sd">Day 2: Latency</a><a href="#day-3">Day 3: Two pointers</a><a href="#day-3-sd">Day 3: Scaling</a><a href="#say-it">Say it out loud</a></div></nav>
+<nav><div class="scroll"><a href="#plan">Roadmap</a><a href="#method">How to make it stick</a><a href="#day-1">Day 1: Big-O</a><a href="#day-1-sd">Day 1: The map</a><a href="#day-2">Day 2: Hashing</a><a href="#day-2-sd">Day 2: Latency</a><a href="#day-3">Day 3: Two pointers</a><a href="#day-3-sd">Day 3: Scaling</a><a href="#say-it">Say it out loud</a><a href="#waitlist">Get Days 8–30</a></div></nav>
 
 <main>
 <section class="band" id="method">
@@ -647,8 +647,39 @@ def group_anagrams(words):
 </section>
 </main>
 
-<footer class="band"><div class="wrap"><p>Tomorrow, Day 4: sliding window, plus load balancers. Start with the Day 3 quiz, cold, and say every complexity out loud.</p></div></footer>
+<section class="band wl-band" id="waitlist">
+<div class="wrap wl-grid">
+<div>
+<h2>Want Days 8 to 30?</h2>
+<p>Week 1 is free for everyone. The rest of the course, from linked lists and trees to graphs, dynamic programming and full mock interviews, is being written now. Join the waitlist and you'll hear first when it opens, with a founding-member price.</p>
+<ul class="wl-list">
+<li>23 more illustrated lessons, one pattern and one design topic a day</li>
+<li>Four full system-design walkthroughs: rate limiter, news feed, chat app, payments</li>
+<li>Every complexity and trade-off with a "say it out loud" guide</li>
+</ul>
+</div>
+<form class="wl" id="wlForm" novalidate>
+<label for="wlEmail">Email<input type="email" id="wlEmail" name="email" required autocomplete="email" placeholder="you@example.com"></label>
+<label for="wlGoal">What are you preparing for? <span class="opt">(optional)</span>
+<select id="wlGoal" name="goal">
+<option value="">Choose one</option>
+<option>My first developer job</option>
+<option>Moving to a better role</option>
+<option>A specific interview coming up</option>
+<option>Just learning</option>
+</select></label>
+<label class="hp" aria-hidden="true">Leave this empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
+<button class="go" type="submit" id="wlBtn">Join the waitlist</button>
+<p class="wl-msg" id="wlMsg" role="status" aria-live="polite"></p>
+<p class="fine">Your email is only used to tell you about new lessons and the launch. You can ask to be removed at any time, and it's never shared or sold.</p>
+</form>
+</div>
+</section>
 
+<footer class="band"><div class="wrap"><p>Tomorrow, Day 4: sliding window, plus load balancers. Start with the Day 3 quiz, cold, and say every complexity out loud.</p>
+<a class="footer-cta" href="#waitlist">Get notified when Days 8 to 30 open</a></div></footer>
+
+<script src="js/config.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
