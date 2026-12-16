@@ -19,8 +19,8 @@ a{color:var(--blue)}
 .hero p{color:#c9d4f2}
 .hero .lede{font-size:18px}
 /* Navbar */
-.topbar{position:sticky;top:0;z-index:20;background:var(--band);color:#fff;border-bottom:1px solid rgba(255,255,255,.1)}
-.topbar-in{display:flex;align-items:center;gap:clamp(12px,2vw,28px);max-width:1240px;margin:0 auto;min-height:64px;padding:8px max(5vw,16px)}
+.topbar{position:sticky;top:0;z-index:20;background:var(--band);color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-inline:max(5vw,16px)}
+.topbar-in{display:flex;align-items:center;gap:clamp(12px,2vw,28px);max-width:1240px;margin:0 auto;min-height:64px;padding-block:8px}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:none;border-radius:10px}
 .brand .mark{width:34px;height:34px;flex:none}
 .wordmark{font:800 23px/1 "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;color:#fff}
