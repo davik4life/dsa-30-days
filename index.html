@@ -4,12 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>30-day DSA and system design</title>
-<meta name="claude:search" content="A visual 30-day study course for data structures, algorithms and system design in Python. It has a day-by-day roadmap with progress checkboxes, illustrated lessons with interactive demos (Big-O growth race, hash map buckets, Two Sum stepper, latency bars, traffic calculator), copyable Python templates and click-to-reveal recall quizzes. Like an interview-prep bootcamp workbook or a LeetCode/NeetCode-style study guide.">
+<meta name="claude:search" content="A visual 30-day study course for data structures, algorithms and system design in Python. It has a day-by-day roadmap where each day unlocks after a 5-question checkpoint, illustrated lessons with interactive demos (Big-O growth race, hash map buckets, Two Sum stepper, latency bars, traffic calculator), copyable Python templates and click-to-reveal recall quizzes. Like an interview-prep bootcamp workbook or a LeetCode/NeetCode-style study guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b1f4b">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+
+<header class="topbar">
+<div class="topbar-in">
+<a class="brand" href="#plan" aria-label="DSA30 home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#e0115f"/><path d="M16 9 L9.5 21.5 M16 9 L22.5 21.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="9" r="4.2" fill="#fff"/><circle cx="9.5" cy="22" r="4.2" fill="#fff"/><circle cx="22.5" cy="22" r="4.2" fill="#0b1f4b" stroke="#fff" stroke-width="2"/></svg><span class="wordmark">DSA<b>30</b></span></a>
+<nav id="mainNav" class="mainnav" aria-label="Main">
+<a href="#plan">Roadmap</a>
+<a href="#method">How it works</a>
+<a href="#say-it">Say it out loud</a>
+<a class="wl-only" href="#waitlist">Get Days 8–30</a>
+</nav>
+<a id="navNext" class="nav-cta" href="#day-1">Start Day 1</a>
+<button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu"><span></span><span></span><span></span></button>
+</div>
+</header>
 
 <header class="band hero" id="plan">
 <div class="wrap">
@@ -18,11 +34,9 @@
 <div class="nextup" id="nextUp"></div>
 <div class="prog"><span id="progTxt">0 of 30 days done</span><div class="bar"><div class="fill" id="progFill"></div></div></div>
 <div class="weeks" id="weeks"></div>
-<p class="note" style="color:#9fb3e8;margin-top:18px">Each day ends with a 5-question checkpoint. Get 4 right and the next day opens. Passed days fold up; open any of them again from here to review. Progress is saved in this browser only. Tick a day off at the end of its lesson; ticks are saved in this browser only.</p>
+<p class="note" style="color:#9fb3e8;margin-top:18px">Each day ends with a 5-question checkpoint. Get 4 right and the next day opens. Passed days fold up; open any of them again from here to review. Progress is saved in this browser only.</p>
 </div>
 </header>
-
-<nav><div class="scroll"><a href="#plan">Roadmap</a><a href="#method">How to make it stick</a><a href="#say-it">Say it out loud</a><a id="navNext" href="#day-1">Continue</a><a class="wl-only" href="#waitlist">Get Days 8–30</a></div></nav>
 
 <main>
 <section class="band" id="method">
@@ -3661,7 +3675,8 @@ bin(13)                  # '0b1101'; bin(13).count('1') is 3</pre></div>
 </div>
 </section>
 
-<footer class="band"><div class="wrap"><p>One day at a time: pass each checkpoint to open the next day, and start every session by retaking an earlier checkpoint cold.</p>
+<footer class="band"><div class="wrap"><a class="brand" href="#plan" aria-label="DSA30, back to the top"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#e0115f"/><path d="M16 9 L9.5 21.5 M16 9 L22.5 21.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="9" r="4.2" fill="#fff"/><circle cx="9.5" cy="22" r="4.2" fill="#fff"/><circle cx="22.5" cy="22" r="4.2" fill="#0b1f4b" stroke="#fff" stroke-width="2"/></svg><span class="wordmark">DSA<b>30</b></span></a>
+<p>One day at a time: pass each checkpoint to open the next day, and start every session by retaking an earlier checkpoint cold.</p>
 <a class="footer-cta wl-only" href="#waitlist">Get notified when Days 8 to 30 open</a></div></footer>
 
 <script src="js/config.js"></script>

@@ -11,6 +11,8 @@ It is plain HTML, CSS and JavaScript, with no build step and no dependencies to 
 ```
 dsa-30-days/
 ├── index.html          all 30 lessons and the roadmap
+├── assets/logo.svg     the DSA30 logo (mark plus wordmark), for use elsewhere
+├── assets/favicon.svg  the browser-tab icon
 ├── css/styles.css      all styling (light and dark mode)
 ├── js/config.js        site settings: waitlist endpoint and number of free days
 ├── js/checkpoints.js   the 5 checkpoint questions for each day

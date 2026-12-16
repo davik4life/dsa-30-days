@@ -69,7 +69,7 @@ function drawPlan(){
    +(warm.length?`<span class="warm">Warm-up first: retake ${warm.map(d=>`<a href="#check-${d}">Day ${d}</a>`).join(', ')} checkpoint${warm.length>1?'s':''}.</span>`:'');
  }
  const nn=document.getElementById('navNext');
- if(nn){nn.href='#day-'+cur;nn.textContent=member(cur)?'Continue: Day '+cur:'Continue';}
+ if(nn){const np0=!Object.keys(prog).some(d=>passed(+d));nn.href=member(cur)?'#day-'+cur:'#waitlist';nn.innerHTML=!member(cur)?'Join the waitlist':np0?'Start Day 1':`<span><span class="long">Continue: </span>Day ${cur}</span>`;}
  document.querySelectorAll('.wl-only').forEach(e=>e.hidden=OWNER||FREE_DAYS>=30);
  if(OWNER&&next)next.insertAdjacentHTML('beforeend','<span class="warm">Owner mode: every day is open in this browser. <a href="?owner=off">Turn it off</a>.</span>');
  drawWeak();
@@ -107,6 +107,16 @@ function revealHash(){
  const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();
 }
 window.addEventListener('hashchange',revealHash);
+
+/* Navbar: mobile menu toggle */
+const menuBtn=document.querySelector('.menu-btn'),mainNav=document.getElementById('mainNav');
+const setMenu=o=>{if(!menuBtn)return;menuBtn.setAttribute('aria-expanded',o);menuBtn.setAttribute('aria-label',o?'Close menu':'Open menu');document.body.classList.toggle('menu-open',o)};
+if(menuBtn){
+ menuBtn.addEventListener('click',()=>setMenu(menuBtn.getAttribute('aria-expanded')!=='true'));
+ mainNav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu-open')){setMenu(false);menuBtn.focus()}});
+ matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)setMenu(false)});
+}
 
 /* Checkpoint quizzes, data in js/checkpoints.js */
 const CP=window.DSA30_CHECKPOINTS||{};
