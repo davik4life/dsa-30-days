@@ -1,6 +1,8 @@
 # 30 days to DSA and system design, in Python
 
-A visual, self-paced study app: a 30-day roadmap pairing one algorithm pattern with one system-design topic each day. Lessons include interactive demos, copyable Python templates and click-to-reveal recall quizzes.
+A visual, self-paced study app: a 30-day roadmap pairing one algorithm pattern with one system-design topic each day. Lessons include interactive step-through demos, copyable Python templates, click-to-reveal recall quizzes and a 5-question checkpoint at the end of each day.
+
+All 30 days ship in the page. Each day unlocks when the learner passes the previous day's checkpoint, so nothing needs to be pushed day by day.
 
 It is plain HTML, CSS and JavaScript, with no build step and no dependencies to install.
 
@@ -8,11 +10,14 @@ It is plain HTML, CSS and JavaScript, with no build step and no dependencies to 
 
 ```
 dsa-30-days/
-├── index.html      the lessons and roadmap
-├── css/styles.css  all styling (light and dark mode)
-├── js/app.js       roadmap, progress ticks, demos and the waitlist form
-├── js/config.js    site settings, such as where waitlist sign-ups go
-└── .nojekyll       tells GitHub Pages to serve files as they are
+├── index.html          all 30 lessons and the roadmap
+├── css/styles.css      all styling (light and dark mode)
+├── js/config.js        site settings: waitlist endpoint and number of free days
+├── js/checkpoints.js   the 5 checkpoint questions for each day
+├── js/viz.js           the step-through demo engine, timers and pickers
+├── js/demos.js         the step-through demos for Days 5 to 26
+├── js/app.js           roadmap, unlocking, checkpoints, Days 1 to 4 demos, waitlist form
+└── .nojekyll           tells GitHub Pages to serve files as they are
 ```
 
 ## Run it locally
@@ -30,7 +35,18 @@ Then open http://localhost:8000.
 
 Fonts load from Google Fonts. Without internet access the page falls back to system fonts and everything else still works.
 
-Progress ticks are saved in your browser's localStorage, so they are kept per browser and per address. Ticks made on `localhost` don't carry over to the GitHub Pages site.
+## How unlocking works
+
+- Day 1 is open. Every other day opens once the day before it has been passed: 4 of 5 right on its checkpoint.
+- Wrong answers show an explanation. A retry reshuffles the options.
+- Passed days fold up so the page stays short; they can be reopened any time.
+- The "Next up" box suggests retaking a few earlier checkpoints as a warm-up.
+- Day 29 lists the learner's weakest days, from their first-try scores and number of attempts.
+- Days above `freeDays` in `js/config.js` (7 by default) show a waitlist card instead of the lesson, for everyone. Set it to `30` to open the whole course.
+
+Progress is saved in the browser's localStorage, so it is kept per browser and per address. Progress made on `localhost` doesn't carry over to the GitHub Pages site.
+
+The locks run in the browser, and all lesson text is in `index.html`. Anyone who reads the page source or the repository can see every day. The locks pace learners; they don't protect content.
 
 ## Publish on GitHub Pages
 
@@ -71,10 +87,28 @@ Until an endpoint is set, the form sends nothing and tells visitors that sign-up
 
 When you're ready to email the list, export the submissions as CSV from Formspree and import them into a newsletter tool. Keep the promise on the form: use the emails only for lesson and launch news, and remove anyone who asks.
 
+## Owner access
+
+To see every day yourself without passing checkpoints or joining the waitlist:
+
+1. Pick a private owner code and save its hash into `js/config.js` (the code itself is never written to a file):
+
+   ```bash
+   read -s "code?Owner code: " && h=$(printf %s "$code" | shasum -a 256 | cut -d' ' -f1) && sed -i '' "s/ownerKeyHash: '[^']*'/ownerKeyHash: '$h'/" js/config.js && echo saved
+   ```
+
+2. Commit and push.
+3. Open the site once with `?owner=<your code>` added to the address. Every day opens in that browser, and the code disappears from the address bar.
+4. Do this once per browser and device. Open `?owner=off` to switch back to the learner view.
+
+Like the day locks, this runs in the browser. It keeps the lessons out of the way for learners, but it doesn't keep them secret.
+
 ## Adding a lesson
 
-Each day is a pair of `<section>` blocks in `index.html` with ids `day-N` (algorithms) and `day-N-sd` (system design). When you add one:
+Each day is a pair of `<section>` blocks in `index.html` with ids `day-N` (algorithms) and `day-N-sd` (system design). To change or add one:
 
-1. Add `N` to the `ready` set near the top of `js/app.js`, so the roadmap links to it. Days above `FREE_DAYS` (7) link to the waitlist instead until you raise that number.
-2. Add links to the new sections in the `<nav>` bar.
-3. Add a checkbox with `data-day="N"` at the end of the lesson so it can be ticked off.
+1. Edit the sections in `index.html`. End the `day-N-sd` section with `<div class="checkpoint" data-day="N"></div>`.
+2. Add or edit the day's questions in `js/checkpoints.js` as `CPX[N] = [{q, o, a, w}, ...]`: the question, the options, the index of the right option, and the explanation shown afterwards. Options are shuffled on screen.
+3. The roadmap titles come from the `plan` array at the top of `js/app.js`.
+4. For a step-through demo, add a function to `js/demos.js` that returns `{frames: [...]}`, and place `<div class="demo" data-demo="name"><h3>Title</h3></div>` in the lesson. Each frame can hold `svg`, `arr`, `rows`, `grid` and a message `m`; see the comment at the top of `js/viz.js`.
+5. For a countdown, use `<div class="demo timer" data-phases="Clarify:5,Code:20"></div>`. For a random prompt, use `<div class="demo picker" data-items="one|two|three"></div>`.

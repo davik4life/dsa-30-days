@@ -14,27 +14,133 @@ const plan=[
 ["Week 2","Trees and linked data",[
 ["Linked lists","SQL vs NoSQL"],["Trees: depth-first","Database indexes"],["Trees: breadth-first","Replication"],["Binary search trees","Sharding"],["Heaps and top-K","CAP and consistency"],["Tries","Consistent hashing"],["Review: 10 mixed problems","Design: rate limiter",1]]],
 ["Week 3","Graphs and search",[
-["Graphs: BFS and DFS","Message queues"],["Topological sort","Pub/sub and events"],["Union-find","API design"],["Backtracking","Rate-limit algorithms"],["Dijkstra","Auth and sessions"],["Intervals and greedy","Monitoring and logs"],["Review: 10 mixed problems","Design: news feed",1]]],
+["Graphs: BFS and DFS","Message queues"],["Topological sort","Pub/sub and events"],["Union-find","API design"],["Backtracking","Retries and idempotency"],["Dijkstra","Auth and sessions"],["Intervals and greedy","Monitoring and logs"],["Review: 10 mixed problems","Design: news feed",1]]],
 ["Week 4","Dynamic programming and mocks",[
 ["DP: 1D","Search and typeahead"],["DP: 1D, harder","Object storage"],["DP: 2D grids","WebSockets and real-time"],["DP: strings","Design: chat app"],["Bits and math","Design: live price ticker"],["Mock DSA interview","Design: payments"],["Mock DSA interview","Framework drill"],["Fix weak spots","Fix weak spots",1],["Full mock interview","Full mock interview",1]]]
 ];
-const ready=new Set([1,2,3,4]);
-const FREE_DAYS=7;   // days 1-7 are the free week; later days point to the waitlist
-let done=new Set();
-try{done=new Set(JSON.parse(localStorage.getItem('dsa30-done')||'[]'))}catch(e){}
-const save=()=>{try{localStorage.setItem('dsa30-done',JSON.stringify([...done]))}catch(e){}};
+/* ---------- Progress, unlocking and checkpoints ----------
+   A day opens when the day before it has been passed: 4 of 5 right on its checkpoint.
+   Days above freeDays (js/config.js) stay behind the waitlist for everyone. */
+const CFG=window.DSA30_CONFIG||{};
+const FREE_DAYS=Math.min(30,Math.max(1,parseInt(CFG.freeDays,10)||7));
+const PASS_MARK=4;
+const TITLES={};{let n=0;plan.forEach(([,,days])=>days.forEach(([d,s])=>{n++;TITLES[n]=[d,s]}))}
+let prog={};
+try{prog=JSON.parse(localStorage.getItem('dsa30-progress')||'{}')||{}}catch(e){prog={}}
+try{ /* carry over ticks from the older checkbox version */
+ const old=JSON.parse(localStorage.getItem('dsa30-done')||'[]');
+ if(Array.isArray(old)&&old.length){old.forEach(d=>{if(!prog[d])prog[d]={passed:true,best:null,at:Date.now()}});localStorage.removeItem('dsa30-done')}
+}catch(e){}
+const saveProg=()=>{try{localStorage.setItem('dsa30-progress',JSON.stringify(prog))}catch(e){}};
+const passed=d=>!!(prog[d]&&prog[d].passed);
+/* Owner mode: ?owner=<code> (checked against CFG.ownerKeyHash) opens every day in this browser */
+const OWNER_HASH=String(CFG.ownerKeyHash||'').trim().toLowerCase();
+let OWNER=false;try{OWNER=!!OWNER_HASH&&localStorage.getItem('dsa30-owner')===OWNER_HASH}catch(e){}
+(function ownerLink(){
+ const u=new URL(location.href),code=u.searchParams.get('owner');if(code===null)return;
+ u.searchParams.delete('owner');const go=()=>location.replace(u.pathname+u.search+u.hash);
+ if(code==='off'){try{localStorage.removeItem('dsa30-owner')}catch(e){}go();return}
+ if(!OWNER_HASH||!(window.crypto&&crypto.subtle)){history.replaceState(null,'',u.pathname+u.search+u.hash);return}
+ crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)).then(buf=>{
+  const h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(h===OWNER_HASH){try{localStorage.setItem('dsa30-owner',h)}catch(e){}go()}
+  else history.replaceState(null,'',u.pathname+u.search+u.hash);
+ });
+})();
+const member=d=>OWNER||d<=FREE_DAYS;
+const open=d=>OWNER||d===1||passed(d-1);
+const currentDay=()=>{for(let d=1;d<=30;d++)if(!passed(d))return d;return 30};
+const expanded=new Set();
 const weeks=document.getElementById('weeks');
 function drawPlan(){
- let n=0;
- weeks.innerHTML=plan.map(([w,sub,days])=>`<div class="week"><div class="wl">${w}<small>${sub}</small></div><div class="days">${days.map(([d,s,rev])=>{n++;const soon=n>FREE_DAYS;const cls=['day',ready.has(n)?'ready':'',soon?'soon':'',rev?'review':'',done.has(n)?'done':''].join(' ');const link=ready.has(n)?'#day-'+n:soon?'#waitlist':'';const tagn=link?'a':'div';const href=link?` href="${link}"`:'';return `<${tagn} class="${cls}"${href}><b>Day ${n}</b><div class="d">${d}</div><div class="s">${s}</div></${tagn}>`}).join('')}</div></div>`).join('');
- document.getElementById('progTxt').textContent=`${done.size} of 30 days done`;
- document.getElementById('progFill').style.width=(done.size/30*100)+'%';
+ let n=0;const cur=currentDay();
+ weeks.innerHTML=plan.map(([w,sub,days])=>`<div class="week"><div class="wl">${w}<small>${sub}</small></div><div class="days">${days.map(([d,s,rev])=>{n++;
+  const st=!member(n)?'soon':passed(n)?'done':open(n)?'ready':'locked';
+  const link=st==='soon'?'#waitlist':st==='locked'?'#check-'+cur:'#day-'+n;
+  return `<a class="day ${st}${rev?' review':''}${n===cur&&st==='ready'?' now':''}" href="${link}"><b>Day ${n}</b><div class="d">${d}</div><div class="s">${s}</div></a>`}).join('')}</div></div>`).join('');
+ const np=Object.keys(prog).filter(d=>passed(+d)).length;
+ document.getElementById('progTxt').textContent=`${np} of 30 days passed`;
+ document.getElementById('progFill').style.width=(np/30*100)+'%';
+ const next=document.getElementById('nextUp');
+ if(next){
+  const t=TITLES[cur];
+  const warm=[cur-1,cur-3,cur-7].filter(d=>d>=1&&passed(d));
+  next.innerHTML=(np===30?`<b>All 30 days passed.</b> Keep your edge by retaking a few checkpoints each week.`:!member(cur)?`<b>You've finished the free week.</b> <a href="#waitlist">Join the waitlist</a> for Days 8 to 30.`:`<span>Next up</span><a class="go-next" href="#day-${cur}">Day ${cur}: ${t[0]} + ${t[1]}</a>`)
+   +(warm.length?`<span class="warm">Warm-up first: retake ${warm.map(d=>`<a href="#check-${d}">Day ${d}</a>`).join(', ')} checkpoint${warm.length>1?'s':''}.</span>`:'');
+ }
+ const nn=document.getElementById('navNext');
+ if(nn){nn.href='#day-'+cur;nn.textContent=member(cur)?'Continue: Day '+cur:'Continue';}
+ document.querySelectorAll('.wl-only').forEach(e=>e.hidden=OWNER||FREE_DAYS>=30);
+ if(OWNER&&next)next.insertAdjacentHTML('beforeend','<span class="warm">Owner mode: every day is open in this browser. <a href="?owner=off">Turn it off</a>.</span>');
+ drawWeak();
 }
-document.querySelectorAll('[data-day]').forEach(cb=>{
- const d=+cb.dataset.day;cb.checked=done.has(d);
- cb.addEventListener('change',()=>{cb.checked?done.add(d):done.delete(d);save();drawPlan()});
-});
-drawPlan();
+/* Day 29: the days that gave you the most trouble, from checkpoint history */
+function drawWeak(){
+ const box=document.getElementById('weakSpots');if(!box)return;
+ const rows=Object.keys(prog).map(Number).filter(d=>d>=1&&d<=28&&passed(d)&&TITLES[d]).map(d=>{const p=prog[d];return{d,s:p.firstScore!=null?p.firstScore:(p.best!=null?p.best:5),t:p.tries||1}})
+  .filter(r=>r.s<5||r.t>1).sort((a,b)=>a.s-b.s||b.t-a.t||a.d-b.d).slice(0,6);
+ box.innerHTML=rows.length?`<ol class="probs">${rows.map(r=>`<li><a href="#day-${r.d}">Day ${r.d}: ${TITLES[r.d][0]} + ${TITLES[r.d][1]}</a> <span class="note">first try ${r.s} of 5${r.t>1?`, ${r.t} attempts`:''}</span></li>`).join('')}</ol>`
+  :`<p class="note">Nothing stands out: you got every checkpoint right on the first try (or your history is from before scores were saved). Pick the three topics you'd least like to be asked about and use those.</p>`;
+}
+function dayOf(sec){const m=/^day-(\d+)(-sd)?$/.exec(sec.id);return m?[+m[1],!!m[2]]:[0,false]}
+function applyGates(){
+ const cur=currentDay();
+ document.querySelectorAll('section[id^="day-"]').forEach(sec=>{
+  const [d,isSd]=dayOf(sec);if(!d)return;
+  sec.querySelectorAll(':scope>.wrap>.lockcard').forEach(e=>e.remove());
+  sec.classList.remove('gated','gone');
+  let mode=!member(d)?'members':!open(d)?'locked':(passed(d)&&d!==cur&&!expanded.has(d))?'folded':'';
+  if(!mode)return;
+  if(isSd){sec.classList.add('gone');return}
+  sec.classList.add('gated');
+  const [a,b]=TITLES[d];const best=prog[d]&&prog[d].best;
+  const body=mode==='members'?`<p>Part of the full course for founding members.</p><a class="btnlink" href="#waitlist">Join the waitlist</a>`
+   :mode==='locked'?`<p>Locked. Pass the Day ${d-1} checkpoint (${PASS_MARK} of 5 right) to open it.</p><a class="btnlink" href="#check-${d-1}">Go to the Day ${d-1} checkpoint</a>`
+   :`<p>Passed${best!=null?` with ${best} of 5`:''}. Open it again to review.</p><button type="button" class="btnlink" data-expand="${d}">Open lesson</button>`;
+  sec.querySelector(':scope>.wrap').insertAdjacentHTML('afterbegin',`<div class="lockcard ${mode}"><span class="n">${d}</span><div><b>Day ${d}: ${a} + ${b}</b>${body}</div></div>`);
+ });
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-expand]');if(!b)return;expanded.add(+b.dataset.expand);applyGates();document.getElementById('day-'+b.dataset.expand).scrollIntoView()});
+function revealHash(){
+ const m=/^#(?:day|check)-(\d+)/.exec(location.hash);if(!m)return;
+ const d=+m[1];if(passed(d)&&!expanded.has(d)&&d!==currentDay()){expanded.add(d);applyGates()}
+ const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();
+}
+window.addEventListener('hashchange',revealHash);
+
+/* Checkpoint quizzes, data in js/checkpoints.js */
+const CP=window.DSA30_CHECKPOINTS||{};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function renderCheckpoint(box){
+ const d=+box.dataset.day,qs=CP[d];if(!qs){box.innerHTML='';return}
+ const order=qs.map(q=>shuffle(q.o.map((t,i)=>({t,i}))));
+ const was=passed(d),best=prog[d]&&prog[d].best;
+ box.innerHTML=`<h3>Day ${d} checkpoint</h3><p class="cp-sub">${was?`Passed${best!=null?`, best score ${best} of 5`:''}. Retake it any time as a review.`:`Answer all 5. Get ${PASS_MARK} right to ${d<30?`unlock Day ${d+1}`:'finish the course'}. Wrong answers show why, and you can retry.`}</p>`
+  +qs.map((q,k)=>`<fieldset class="cpq" data-k="${k}"><legend><span>${k+1}.</span> ${q.q}</legend>${order[k].map(o=>`<label><input type="radio" name="cp${d}-${k}" value="${o.i}"> <span>${o.t}</span></label>`).join('')}<p class="why" hidden></p></fieldset>`).join('')
+  +`<div class="row"><button type="button" class="go cp-check" disabled>Check my answers</button><span class="cp-left note">5 left to answer</span></div><div class="cp-result" role="status" aria-live="polite"></div>`;
+ const btn=box.querySelector('.cp-check'),left=box.querySelector('.cp-left');
+ box.addEventListener('change',()=>{const n=qs.length-box.querySelectorAll('input:checked').length;btn.disabled=n>0;left.textContent=n?`${n} left to answer`:'Ready'});
+ btn.addEventListener('click',()=>{
+  let score=0;
+  qs.forEach((q,k)=>{const fs=box.querySelector(`.cpq[data-k="${k}"]`),pick=fs.querySelector('input:checked'),ok=pick&&+pick.value===q.a;if(ok)score++;
+   fs.classList.add(ok?'right':'wrong');fs.querySelectorAll('input').forEach(i=>i.disabled=true);
+   const w=fs.querySelector('.why');w.hidden=false;w.innerHTML=(ok?'<b>Right.</b> ':'<b>Not quite.</b> The answer is "'+q.o[q.a]+'". ')+q.w;});
+  btn.hidden=true;left.hidden=true;
+  const res=box.querySelector('.cp-result');const ok=score>=PASS_MARK;
+  /* firstScore and tries feed the Day 29 weak-spots list */
+  const p=prog[d]||(prog[d]={passed:false,best:null});const first=!p.passed;
+  p.tries=(p.tries||0)+1;if(p.firstScore==null)p.firstScore=score;p.best=Math.max(score,p.best||0);
+  if(ok){p.passed=true;if(!p.at)p.at=Date.now()}
+  saveProg();
+  if(ok){expanded.add(d);drawPlan();
+   res.innerHTML=`<p class="cp-score ok">${score} of 5. Passed!</p>`+(d<30?(member(d+1)?`<a class="btnlink" href="#day-${d+1}">${first?'Day '+(d+1)+' is open. Start it':'Go to Day '+(d+1)}</a>`:`<a class="btnlink" href="#waitlist">Join the waitlist for Day ${d+1} onwards</a>`):'<p>You finished all 30 days.</p>')+` <button type="button" class="cp-retry">Take it again</button>`;
+   applyGates();}
+  else res.innerHTML=`<p class="cp-score">${score} of 5. You need ${PASS_MARK} to pass.</p><p>Read the explanations, reread those parts of the lesson, then try again. The answers get reshuffled.</p><button type="button" class="go cp-retry">Try again</button>`;
+  res.querySelector('.cp-retry').addEventListener('click',()=>{renderCheckpoint(box);box.scrollIntoView()});
+ });
+}
+document.querySelectorAll('.checkpoint[data-day]').forEach(b=>{b.id='check-'+b.dataset.day;renderCheckpoint(b)});
+drawPlan();applyGates();revealHash();
 
 /* Big-O race */
 const fns=[["O(1)",n=>1,"#2bb673"],["O(log n)",n=>Math.max(1,Math.log2(n)),"#2b9bd6"],["O(n)",n=>n,"#2453d6"],["O(n log n)",n=>n*Math.max(1,Math.log2(n)),"#8a4fd6"],["O(n²)",n=>n*n,"#e0115f"],["O(2ⁿ)",n=>Math.pow(2,n),"#b00b3c"]];
@@ -294,4 +400,6 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',a
  try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
  setTimeout(()=>b.textContent='Copy',1600);
 }));
+/* Mount the step-through demos, timers and pickers from viz.js and demos.js */
+if(window.DSA30_VIZ)window.DSA30_VIZ.mount();
 })();
