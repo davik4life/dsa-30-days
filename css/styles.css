@@ -246,13 +246,32 @@ form.wl .fine{font-size:13px;color:var(--soft);margin:0}
 .nextup .go-next{background:#e0115f;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
 .nextup .warm{flex-basis:100%;font-size:15px}
 .nextup b{color:#fff}
-section.gated .wrap>*:not(.lockcard){display:none}
-section.gone{display:none}
-section.gated{padding-block:14px}
+/* One view at a time: home, or a single day */
+.offview{display:none!important}
+.daybar{position:sticky;top:65px;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+.daybar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:15px}
+.daybar .back{font-weight:700;text-decoration:none;padding:6px 0}
+.daybar .crumb{color:var(--soft);outline:none}
+.daybar .st{margin-left:auto;font-weight:700;font-size:13px;padding:3px 12px;border-radius:99px;background:var(--tint);color:var(--soft)}
+.daybar .st.now{background:var(--acc);color:#fff}
+.daybar .st.done{background:var(--blue);color:#fff}
+html:has(body.view-day){scroll-padding-top:120px}
+#dayGate .lockcard{padding:22px 24px}
+#dayGate .lockcard p{font-size:17px}
+.pager{padding-block:28px 48px}
+.pager-in{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.pg{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:14px 18px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--panel);min-height:72px}
+.pg small{color:var(--soft);font-weight:700;font-size:13px}
+.pg b{font-family:"Red Hat Display",system-ui,sans-serif;font-size:17px;line-height:1.2}
+.pg.next{text-align:right;align-items:flex-end}
+.pg.mid{align-items:center;font-weight:700;color:var(--blue)}
+a.pg:hover{border-color:var(--acc)}
+.pg.next.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.pg.next.go small{color:#ffe0ea}
+.pg.locked{border-style:dashed;color:var(--soft)}
+@media(max-width:640px){.pager-in{grid-template-columns:1fr 1fr}.pg.mid{grid-column:1/-1;order:3;min-height:52px}}
 .lockcard{display:flex;gap:16px;align-items:center;background:var(--panel);border:1.5px dashed var(--line);border-radius:14px;padding:14px 18px}
-.lockcard.folded{border-style:solid}
 .lockcard .n{font-family:"Red Hat Display";font-weight:800;font-size:40px;line-height:1;color:var(--soft);min-width:52px;text-align:center}
-.lockcard.folded .n{color:#0f8a4f}
 .lockcard b{font-family:"Red Hat Display";font-size:18px}
 .lockcard p{margin:2px 0 8px;color:var(--soft)}
 .btnlink{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}

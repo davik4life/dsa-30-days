@@ -50,13 +50,12 @@ let OWNER=false;try{OWNER=!!OWNER_HASH&&localStorage.getItem('dsa30-owner')===OW
 const member=d=>OWNER||d<=FREE_DAYS;
 const open=d=>OWNER||d===1||passed(d-1);
 const currentDay=()=>{for(let d=1;d<=30;d++)if(!passed(d))return d;return 30};
-const expanded=new Set();
 const weeks=document.getElementById('weeks');
 function drawPlan(){
  let n=0;const cur=currentDay();
  weeks.innerHTML=plan.map(([w,sub,days])=>`<div class="week"><div class="wl">${w}<small>${sub}</small></div><div class="days">${days.map(([d,s,rev])=>{n++;
   const st=!member(n)?'soon':passed(n)?'done':open(n)?'ready':'locked';
-  const link=st==='soon'?'#waitlist':st==='locked'?'#check-'+cur:'#day-'+n;
+  const link='#day-'+n;
   return `<a class="day ${st}${rev?' review':''}${n===cur&&st==='ready'?' now':''}" href="${link}"><b>Day ${n}</b><div class="d">${d}</div><div class="s">${s}</div></a>`}).join('')}</div></div>`).join('');
  const np=Object.keys(prog).filter(d=>passed(+d)).length;
  document.getElementById('progTxt').textContent=`${np} of 30 days passed`;
@@ -83,30 +82,67 @@ function drawWeak(){
   :`<p class="note">Nothing stands out: you got every checkpoint right on the first try (or your history is from before scores were saved). Pick the three topics you'd least like to be asked about and use those.</p>`;
 }
 function dayOf(sec){const m=/^day-(\d+)(-sd)?$/.exec(sec.id);return m?[+m[1],!!m[2]]:[0,false]}
-function applyGates(){
- const cur=currentDay();
- document.querySelectorAll('section[id^="day-"]').forEach(sec=>{
-  const [d,isSd]=dayOf(sec);if(!d)return;
-  sec.querySelectorAll(':scope>.wrap>.lockcard').forEach(e=>e.remove());
-  sec.classList.remove('gated','gone');
-  let mode=!member(d)?'members':!open(d)?'locked':(passed(d)&&d!==cur&&!expanded.has(d))?'folded':'';
-  if(!mode)return;
-  if(isSd){sec.classList.add('gone');return}
-  sec.classList.add('gated');
-  const [a,b]=TITLES[d];const best=prog[d]&&prog[d].best;
-  const body=mode==='members'?`<p>Part of the full course for founding members.</p><a class="btnlink" href="#waitlist">Join the waitlist</a>`
-   :mode==='locked'?`<p>Locked. Pass the Day ${d-1} checkpoint (${PASS_MARK} of 5 right) to open it.</p><a class="btnlink" href="#check-${d-1}">Go to the Day ${d-1} checkpoint</a>`
-   :`<p>Passed${best!=null?` with ${best} of 5`:''}. Open it again to review.</p><button type="button" class="btnlink" data-expand="${d}">Open lesson</button>`;
-  sec.querySelector(':scope>.wrap').insertAdjacentHTML('afterbegin',`<div class="lockcard ${mode}"><span class="n">${d}</span><div><b>Day ${d}: ${a} + ${b}</b>${body}</div></div>`);
+const WEEK={};{let n=0;plan.forEach(([w,,days])=>days.forEach(()=>{WEEK[++n]=w}))}
+const canSee=d=>member(d)&&open(d);
+
+/* ---------- One view at a time ----------
+   The address picks the view: #day-N (or anything inside a day, like #check-N or #say-it)
+   shows only that day; anything else (#plan, #method, #waitlist, nothing) shows the home view. */
+const mainEl=document.querySelector('main'),heroEl=document.getElementById('plan'),methodEl=document.getElementById('method'),wlEl=document.getElementById('waitlist');
+const BASE_TITLE=document.title;
+const daySecs={};
+document.querySelectorAll('main>section[id^="day-"]').forEach(sec=>{const [d]=dayOf(sec);if(d)(daySecs[d]=daySecs[d]||[]).push(sec)});
+mainEl.insertAdjacentHTML('afterbegin','<div class="daybar offview" id="dayBar"></div><section class="band offview" id="dayGate"></section>');
+mainEl.insertAdjacentHTML('beforeend','<nav class="band pager offview" id="pager" aria-label="Previous and next day"></nav>');
+const barEl=document.getElementById('dayBar'),gateEl=document.getElementById('dayGate'),pagerEl=document.getElementById('pager');
+let view=null;
+function targetOf(hash){
+ let id='';try{id=decodeURIComponent(hash.slice(1))}catch(e){}
+ if(!id)return{v:0,el:null};
+ const m=/^day-(\d+)$/.exec(id);if(m)return daySecs[+m[1]]?{v:+m[1],el:null}:{v:0,el:null};
+ const el=document.getElementById(id);if(!el)return{v:0,el:null};
+ const sec=el.closest('section[id^="day-"]');if(sec){const [d]=dayOf(sec);if(d)return{v:d,el}}
+ return{v:0,el:id==='plan'?null:el};
+}
+function render(v){
+ view=v;const home=!v;
+ heroEl.classList.toggle('offview',!home);methodEl.classList.toggle('offview',!home);
+ Object.keys(daySecs).forEach(d=>daySecs[d].forEach(sec=>sec.classList.toggle('offview',+d!==v||!canSee(v))));
+ const st=home?'':!member(v)?'members':!open(v)?'locked':'';
+ gateEl.classList.toggle('offview',!st);barEl.classList.toggle('offview',home);pagerEl.classList.toggle('offview',home);
+ wlEl.classList.toggle('offview',!(home||st==='members'));
+ document.body.classList.toggle('view-day',!home);
+ if(home){document.title=BASE_TITLE;return}
+ const [a,b]=TITLES[v],cur=currentDay();
+ document.title=`Day ${v}: ${a} + ${b} · DSA30`;
+ const badge=passed(v)?'<span class="st done">Passed</span>':st==='members'?'<span class="st">Founding members</span>':st==='locked'?'<span class="st">Locked</span>':'<span class="st now">In progress</span>';
+ barEl.innerHTML=`<div class="wrap"><a class="back" href="#plan">← All days</a><span class="crumb" tabindex="-1">${WEEK[v]} · Day ${v} of 30</span>${badge}</div>`;
+ if(st==='members')gateEl.innerHTML=`<div class="wrap"><div class="lockcard members"><span class="n">${v}</span><div><b>Day ${v}: ${a} + ${b}</b><p>This day is part of the full course for founding members. Week 1 is free. Join the waitlist below to hear when Days 8 to 30 open.</p><a class="btnlink" href="#waitlist">Join the waitlist</a></div></div></div>`;
+ else if(st==='locked')gateEl.innerHTML=`<div class="wrap"><div class="lockcard locked"><span class="n">${v}</span><div><b>Day ${v}: ${a} + ${b}</b>`+(open(v-1)
+  ?`<p>Locked. Pass the Day ${v-1} checkpoint (${PASS_MARK} of 5 right) to open it.</p><a class="btnlink" href="#check-${v-1}">Go to the Day ${v-1} checkpoint</a>`
+  :`<p>Locked. Days open one at a time, and you're on Day ${cur}.</p><a class="btnlink" href="#day-${cur}">Go to Day ${cur}</a>`)+`</div></div></div>`;
+ else gateEl.innerHTML='';
+ const prev=v>1?`<a class="pg prev" href="#day-${v-1}"><small>← Day ${v-1}</small><b>${TITLES[v-1][0]}</b></a>`:'<span></span>';
+ let next='<span></span>';
+ if(v<30){const n=v+1,[na]=TITLES[n];
+  next=canSee(n)?`<a class="pg next${passed(v)&&!passed(n)?' go':''}" href="#day-${n}"><small>Day ${n} →</small><b>${na}</b></a>`
+   :!member(n)?`<a class="pg next soon" href="#day-${n}"><small>Day ${n} →</small><b>Founding members</b></a>`
+   :`<span class="pg next locked" aria-disabled="true"><small>Day ${n} (locked)</small><b>Pass this day's checkpoint to open it</b></span>`;}
+ else if(passed(30))next='<span class="pg next done"><small>Finished</small><b>All 30 days passed</b></span>';
+ pagerEl.innerHTML=`<div class="wrap pager-in">${prev}<a class="pg mid" href="#plan">All days</a>${next}</div>`;
+}
+function route(force){
+ const {v,el}=targetOf(location.hash),changed=v!==view;
+ if(changed||force===true)render(v);
+ requestAnimationFrame(()=>{
+  if(el&&!el.closest('.offview'))el.scrollIntoView({behavior:changed?'instant':'smooth'});
+  else window.scrollTo({top:0,behavior:'instant'});
+  if(changed&&v){const c=barEl.querySelector('.crumb');if(c)c.focus({preventScroll:true})}
  });
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-expand]');if(!b)return;expanded.add(+b.dataset.expand);applyGates();document.getElementById('day-'+b.dataset.expand).scrollIntoView()});
-function revealHash(){
- const m=/^#(?:day|check)-(\d+)/.exec(location.hash);if(!m)return;
- const d=+m[1];if(passed(d)&&!expanded.has(d)&&d!==currentDay()){expanded.add(d);applyGates()}
- const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();
-}
-window.addEventListener('hashchange',revealHash);
+window.addEventListener('hashchange',()=>route());
+/* A link to the address you're already on still takes you there */
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===location.hash&&location.hash){e.preventDefault();route(true)}});
 
 /* Navbar: mobile menu toggle */
 const menuBtn=document.querySelector('.menu-btn'),mainNav=document.getElementById('mainNav');
@@ -142,15 +178,14 @@ function renderCheckpoint(box){
   p.tries=(p.tries||0)+1;if(p.firstScore==null)p.firstScore=score;p.best=Math.max(score,p.best||0);
   if(ok){p.passed=true;if(!p.at)p.at=Date.now()}
   saveProg();
-  if(ok){expanded.add(d);drawPlan();
-   res.innerHTML=`<p class="cp-score ok">${score} of 5. Passed!</p>`+(d<30?(member(d+1)?`<a class="btnlink" href="#day-${d+1}">${first?'Day '+(d+1)+' is open. Start it':'Go to Day '+(d+1)}</a>`:`<a class="btnlink" href="#waitlist">Join the waitlist for Day ${d+1} onwards</a>`):'<p>You finished all 30 days.</p>')+` <button type="button" class="cp-retry">Take it again</button>`;
-   applyGates();}
+  if(ok){drawPlan();render(view);
+   res.innerHTML=`<p class="cp-score ok">${score} of 5. Passed!</p>`+(d<30?(member(d+1)?`<a class="btnlink" href="#day-${d+1}">${first?'Day '+(d+1)+' is open. Start it':'Go to Day '+(d+1)}</a>`:`<a class="btnlink" href="#waitlist">Join the waitlist for Day ${d+1} onwards</a>`):'<p>You finished all 30 days.</p>')+` <button type="button" class="cp-retry">Take it again</button>`;}
   else res.innerHTML=`<p class="cp-score">${score} of 5. You need ${PASS_MARK} to pass.</p><p>Read the explanations, reread those parts of the lesson, then try again. The answers get reshuffled.</p><button type="button" class="go cp-retry">Try again</button>`;
   res.querySelector('.cp-retry').addEventListener('click',()=>{renderCheckpoint(box);box.scrollIntoView()});
  });
 }
 document.querySelectorAll('.checkpoint[data-day]').forEach(b=>{b.id='check-'+b.dataset.day;renderCheckpoint(b)});
-drawPlan();applyGates();revealHash();
+drawPlan();route();
 
 /* Big-O race */
 const fns=[["O(1)",n=>1,"#2bb673"],["O(log n)",n=>Math.max(1,Math.log2(n)),"#2b9bd6"],["O(n)",n=>n,"#2453d6"],["O(n log n)",n=>n*Math.max(1,Math.log2(n)),"#8a4fd6"],["O(n²)",n=>n*n,"#e0115f"],["O(2ⁿ)",n=>Math.pow(2,n),"#b00b3c"]];

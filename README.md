@@ -41,7 +41,8 @@ Fonts load from Google Fonts. Without internet access the page falls back to sys
 
 - Day 1 is open. Every other day opens once the day before it has been passed: 4 of 5 right on its checkpoint.
 - Wrong answers show an explanation. A retry reshuffles the options.
-- Passed days fold up so the page stays short; they can be reopened any time.
+- The page shows one view at a time. The home view (`#plan`) has the roadmap, the method and the waitlist. A day view (`#day-5`) shows only that day, with a bar showing where you are and previous/next buttons at the bottom. Links to anything inside a day, like `#check-5` or `#say-it`, open that day's view. Locked days show a card saying what to pass first.
+- Passed days stay open for review from the roadmap.
 - The "Next up" box suggests retaking a few earlier checkpoints as a warm-up.
 - Day 29 lists the learner's weakest days, from their first-try scores and number of attempts.
 - Days above `freeDays` in `js/config.js` (7 by default) show a waitlist card instead of the lesson, for everyone. Set it to `30` to open the whole course.
