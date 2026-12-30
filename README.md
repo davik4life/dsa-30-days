@@ -4,7 +4,7 @@ A visual, self-paced study app: a 30-day roadmap pairing one algorithm pattern w
 
 All 30 days ship in the page. Each day unlocks when the learner passes the previous day's checkpoint, so nothing needs to be pushed day by day.
 
-It is plain HTML, CSS and JavaScript, with no build step and no dependencies to install.
+It is plain HTML, CSS and JavaScript, with no build step and no dependencies to install. Python for the practice problems (Pyodide) is downloaded from jsDelivr, about 6 MB, the first time a learner presses Run tests.
 
 ## Folder layout
 
@@ -16,6 +16,8 @@ dsa-30-days/
 ├── css/styles.css      all styling (light and dark mode)
 ├── js/config.js        site settings: waitlist endpoint and number of free days
 ├── js/checkpoints.js   the 5 checkpoint questions for each day
+├── js/problems.js      practice problems solved on the page: text, tests, hints, solutions
+├── js/solve.js         the Python editor and test runner for those problems
 ├── js/viz.js           the step-through demo engine, timers and pickers
 ├── js/demos.js         the step-through demos for Days 5 to 26
 ├── js/app.js           roadmap, unlocking, checkpoints, Days 1 to 4 demos, waitlist form
@@ -35,7 +37,7 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
-Fonts load from Google Fonts. Without internet access the page falls back to system fonts and everything else still works.
+Fonts load from Google Fonts. Without internet access the page falls back to system fonts, and everything works except running Python in the practice problems.
 
 ## How unlocking works
 
@@ -115,3 +117,12 @@ Each day is a pair of `<section>` blocks in `index.html` with ids `day-N` (algor
 3. The roadmap titles come from the `plan` array at the top of `js/app.js`.
 4. For a step-through demo, add a function to `js/demos.js` that returns `{frames: [...]}`, and place `<div class="demo" data-demo="name"><h3>Title</h3></div>` in the lesson. Each frame can hold `svg`, `arr`, `rows`, `grid` and a message `m`; see the comment at the top of `js/viz.js`.
 5. For a countdown, use `<div class="demo timer" data-phases="Clarify:5,Code:20"></div>`. For a random prompt, use `<div class="demo picker" data-items="one|two|three"></div>`.
+
+## Adding solvable problems
+
+Day 3's problems are solved on the page. To do the same for another day:
+
+1. Add the problems to `js/problems.js` as `PRB[N] = [...]`. The comment at the top of that file explains each field.
+2. In the day's lesson, replace the problem list with `<div class="solver" data-day="N" id="solve-N"></div>`.
+
+Code runs in the learner's browser, in a Web Worker. A test that takes longer than 6 seconds is stopped. Code, hints used and solved problems are saved in localStorage under `dsa30-solve`. Solving problems is optional: only the checkpoint opens the next day. The Pyodide version is pinned at the top of `js/solve.js`.
