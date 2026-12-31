@@ -18,6 +18,8 @@ dsa-30-days/
 ├── js/checkpoints.js   the 5 checkpoint questions for each day
 ├── js/problems.js      practice problems solved on the page: text, tests, hints, solutions
 ├── js/solve.js         the Python editor and test runner for those problems
+├── js/missions.js      missions, strength meters, reviews and the streak
+├── js/missions-data.js the puzzles, questions and review cards for each mission
 ├── js/viz.js           the step-through demo engine, timers and pickers
 ├── js/demos.js         the step-through demos for Days 5 to 26
 ├── js/app.js           roadmap, unlocking, checkpoints, Days 1 to 4 demos, waitlist form
@@ -108,9 +110,28 @@ To see every day yourself without passing checkpoints or joining the waitlist:
 
 Like the day locks, this runs in the browser. It keeps the lessons out of the way for learners, but it doesn't keep them secret.
 
+## Missions
+
+Day 3 is a set of short missions instead of one long page. Each opens with a puzzle, explains it in 60 words or fewer once the learner has finished it, then asks one question. Extra detail sits behind "Why?" and "See it" buttons. Missions can be skipped and opened in any order; only the checkpoint opens the next day.
+
+To turn another day into missions, use Day 3 in `index.html` as the model:
+
+1. Put `<div class="missions" data-day="N">` in the day, with one `<article class="mission" data-m="N-name" data-title="Short title">` per mission. Never change a `data-m` once it's live: progress is stored under it.
+2. In each mission, `<div data-play="name">` holds the puzzle, `<div class="after">` holds what appears once it's finished, and `<div data-lock="N-name">` inside that holds the question. Without a question, finishing the puzzle finishes the mission.
+3. A mission can instead finish when a problem is solved (`data-solve="problem-id,other-id"`) or the checkpoint is passed (`data-pass="1"`). `data-boss` marks the boss on the track.
+4. Add the puzzle, question and review cards to `js/missions-data.js`. The comment at the top explains each part.
+
+A solver can show some of a day's problems with `data-only="id,id"`, and boss health with `data-hp`. Give each solver on a day its own `id`.
+
+**Reviews.** Finishing a mission adds its review cards. A card comes back after 1 day, then 3, 7, 16 and 30 days if the learner remembers it, or the next day if they don't. A strength meter is the average of its cards and halves over the time to the next review, so it looks faded when a review is due. The home page shows up to 5 cards at a time.
+
+**Streak.** A day counts when the learner finishes a mission or a review, solves a problem or passes a checkpoint.
+
+Missions, cards and the streak are saved in localStorage under `dsa30-game`, so they stay in one browser.
+
 ## Adding a lesson
 
-Each day is a pair of `<section>` blocks in `index.html` with ids `day-N` (algorithms) and `day-N-sd` (system design). To change or add one:
+Except for Day 3, which uses missions, each day is a pair of `<section>` blocks in `index.html` with ids `day-N` (algorithms) and `day-N-sd` (system design). To change or add one:
 
 1. Edit the sections in `index.html`. End the `day-N-sd` section with `<div class="checkpoint" data-day="N"></div>`.
 2. Add or edit the day's questions in `js/checkpoints.js` as `CPX[N] = [{q, o, a, w}, ...]`: the question, the options, the index of the right option, and the explanation shown afterwards. Options are shuffled on screen.

@@ -123,8 +123,10 @@ function run(p,code,on){
 }
 
 function mount(box){
- const list=PROBLEMS[box.dataset.day];if(!list)return;
- const uid='sv'+box.dataset.day;
+ /* data-only picks some of the day's problems, data-hp shows passing tests as hits on a boss */
+ const only=box.dataset.only&&box.dataset.only.split(','),hp=box.dataset.hp!=null;
+ const list=(PROBLEMS[box.dataset.day]||[]).filter(p=>!only||only.includes(p.id));if(!list.length)return;
+ const uid=box.id||'sv'+box.dataset.day;
  box.innerHTML=`<div class="sv-list" role="group" aria-label="Choose a problem"></div><div class="sv-main"></div>`;
  const listEl=box.querySelector('.sv-list'),main=box.querySelector('.sv-main');
  let cur=list.find(p=>!rec(p.id).solved)||list[0];
@@ -148,7 +150,7 @@ function mount(box){
   const slug=p.slug||p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-');
   main.innerHTML=`<h4>${esc(p.title)}</h4>
 <p class="note sv-meta">${p.level}. Also on <a href="https://leetcode.com/problems/${slug}/" target="_blank" rel="noopener">LeetCode ${p.n}</a>.</p>
-${p.text}
+${hp?'<div class="bossbar"></div>':''}${p.text}
 <div class="sv-ex">${p.tests.slice(0,p.examples).map(t=>`<div><code>${esc(call(p,t))}</code><span>→ <code>${esc(expected(p,t))}</code></span></div>`).join('')}</div>
 <div class="codebox sv-code"><div class="codebar"><label for="${uid}-ed">Your Python</label><button type="button" class="sv-reset">Start over</button></div>
 <textarea id="${uid}-ed" class="sv-ed" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="${uid}-keys"></textarea></div>
@@ -193,6 +195,13 @@ ${p.text}
    ed.value=p.start;changed();undo=old;reset.textContent='Undo start over';
   });
 
+  /* Boss health: one point per test */
+  function drawHp(hits){
+   const n=p.tests.length,left=n-hits;if(!hp)return;
+   $('.bossbar').innerHTML=`<b>${left?`Boss health: ${left} of ${n}`:'Boss beaten'}</b><span aria-hidden="true">${p.tests.map((t,i)=>`<i class="${i<left?'':'hit'}"></i>`).join('')}</span>`;
+  }
+  drawHp(r.solved?p.tests.length:0);
+
   /* Hints open one at a time; the solution comes after the last hint, or once solved */
   function drawHelp(){
    const h=Math.min(r.hints||0,p.hints.length),leftN=p.hints.length-h;
@@ -223,7 +232,8 @@ ${p.text}
      if(kind==='slow'&&x<0){res.innerHTML='<p class="sv-head no">Your code never finished loading.</p><p>Look for an endless loop outside the function.</p>';return}
      if(kind==='slow')results[x]={ok:false,slow:true};
      const good=results.filter(t=>t&&t.ok).length,all=good===total,first=all&&!r.solved;
-     if(all){r.solved=true;save();drawList();drawHelp()}
+     drawHp(r.solved?total:good);
+     if(all){r.solved=true;save();drawList();drawHelp();drawHp(total);document.dispatchEvent(new CustomEvent('dsa30:solved',{detail:p.id}))}
      const next=list[list.indexOf(p)+1];
      res.innerHTML=`<p class="sv-head ${all?'yes':'no'}">${all?(first?'Solved! ':'')+`All ${total} tests pass.`:`${good} of ${total} tests pass.`}</p>`
       +(all?`<p>Now say the time and space cost out loud, then check it against the solution.</p>${next?`<button type="button" class="sv-next">Next: ${esc(next.title)}</button>`:''}`:'')

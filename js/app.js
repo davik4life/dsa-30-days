@@ -135,6 +135,7 @@ function route(force){
  const {v,el}=targetOf(location.hash),changed=v!==view;
  if(changed||force===true)render(v);
  requestAnimationFrame(()=>{
+  if(el&&window.DSA30_GAME)DSA30_GAME.reveal(el); /* a day shows one mission at a time */
   if(el&&!el.closest('.offview'))el.scrollIntoView({behavior:changed?'instant':'smooth'});
   else window.scrollTo({top:0,behavior:'instant'});
   if(changed&&v){const c=barEl.querySelector('.crumb');if(c)c.focus({preventScroll:true})}
@@ -178,7 +179,7 @@ function renderCheckpoint(box){
   p.tries=(p.tries||0)+1;if(p.firstScore==null)p.firstScore=score;p.best=Math.max(score,p.best||0);
   if(ok){p.passed=true;if(!p.at)p.at=Date.now()}
   saveProg();
-  if(ok){drawPlan();render(view);
+  if(ok){drawPlan();render(view);document.dispatchEvent(new CustomEvent('dsa30:passed',{detail:d}));
    res.innerHTML=`<p class="cp-score ok">${score} of 5. Passed!</p>`+(d<30?(member(d+1)?`<a class="btnlink" href="#day-${d+1}">${first?'Day '+(d+1)+' is open. Start it':'Go to Day '+(d+1)}</a>`:`<a class="btnlink" href="#waitlist">Join the waitlist for Day ${d+1} onwards</a>`):'<p>You finished all 30 days.</p>')+` <button type="button" class="cp-retry">Take it again</button>`;}
   else res.innerHTML=`<p class="cp-score">${score} of 5. You need ${PASS_MARK} to pass.</p><p>Read the explanations, reread those parts of the lesson, then try again. The answers get reshuffled.</p><button type="button" class="go cp-retry">Try again</button>`;
   res.querySelector('.cp-retry').addEventListener('click',()=>{renderCheckpoint(box);box.scrollIntoView()});
@@ -277,54 +278,6 @@ document.querySelectorAll('button.say').forEach(b=>{
   speechSynthesis.speak(u);
  });
 });
-
-/* Day 3: two pointers on a sorted array */
-const tpNums=[1,3,4,6,8,11,15],tpT=10;let tpL,tpR,tpDone,tpN;
-const tpArr=document.getElementById('tpArr'),tpMsg=document.getElementById('tpMsg'),tpCount=document.getElementById('tpCount');
-function tpDraw(win){
- tpArr.innerHTML=tpNums.map((v,i)=>{let c='cell';if(win&&(i===tpL||i===tpR))c+=' win';else if(i===tpL)c+=' l';else if(i===tpR)c+=' r';if(i<tpL||i>tpR)c+=' out';const p=i===tpL&&i===tpR?'L R':i===tpL?'L':i===tpR?'R':'';return `<div class="${c}"><div class="ptr">${p}</div><div class="v">${v}</div><div class="ix">i=${i}</div></div>`}).join('');
- tpCount.textContent=tpN;
-}
-function tpReset(){tpL=0;tpR=tpNums.length-1;tpDone=false;tpN=0;tpMsg.textContent='L starts at the smallest number, R at the biggest. Press Step.';tpDraw(false)}
-document.getElementById('tpStep').addEventListener('click',()=>{
- if(tpDone||tpL>=tpR)return;
- const a=tpNums[tpL],b=tpNums[tpR],s=a+b;tpN++;
- if(s===tpT){tpDone=true;tpMsg.innerHTML=`${a} + ${b} = <strong>${s}</strong>. Found it: indices [${tpL}, ${tpR}], after only ${tpN} sums.`;tpDraw(true);return}
- if(s>tpT){tpMsg.innerHTML=`${a} + ${b} = ${s}, <strong>too big</strong>. ${b} is too big even with the smallest number left, so drop it: R moves left.`;tpR--}
- else{tpMsg.innerHTML=`${a} + ${b} = ${s}, <strong>too small</strong>. ${a} is too small even with the biggest number left, so drop it: L moves right.`;tpL++}
- tpDraw(false);
-});
-document.getElementById('tpReset').addEventListener('click',tpReset);tpReset();
-
-/* Day 3: container with most water */
-const cwH=[1,8,6,2,5,4,8,3,7];let cwL,cwR,cwBest,cwStarted;
-const cwSvg=document.getElementById('cwSvg'),cwMsg=document.getElementById('cwMsg');
-const cwX=i=>24+i*38,cwU=19,cwBase=178;
-function cwDraw(){
- let h='';
- if(cwStarted&&cwL<cwR){const lv=Math.min(cwH[cwL],cwH[cwR]);h+=`<rect x="${cwX(cwL)+14}" y="${cwBase-lv*cwU}" width="${cwX(cwR)-cwX(cwL)}" height="${lv*cwU}" fill="#2b9bd6" opacity=".45"/>`}
- cwH.forEach((v,i)=>{
-  const act=cwStarted&&(i===cwL||i===cwR);
-  h+=`<rect x="${cwX(i)}" y="${cwBase-v*cwU}" width="28" height="${v*cwU}" rx="3" fill="${act?'#e0115f':'currentColor'}" opacity="${act?1:.35}"/>`;
-  h+=`<text x="${cwX(i)+14}" y="${cwBase+16}" text-anchor="middle" font-size="12" fill="currentColor">${v}</text>`;
-  if(act)h+=`<text x="${cwX(i)+14}" y="${cwBase+32}" text-anchor="middle" font-size="13" font-weight="700" fill="#e0115f">${i===cwL?'L':'R'}</text>`;
- });
- h+=`<line x1="16" y1="${cwBase}" x2="356" y2="${cwBase}" stroke="currentColor" stroke-width="1.5"/>`;
- cwSvg.innerHTML=h;
-}
-function cwReset(){cwL=0;cwR=cwH.length-1;cwBest=0;cwStarted=false;cwMsg.textContent='Press Step to measure the first pair.';document.getElementById('cwNow').textContent='0';document.getElementById('cwBest').textContent='0';cwDraw()}
-document.getElementById('cwStep').addEventListener('click',()=>{
- if(cwL>=cwR){cwMsg.innerHTML=`The pointers met. The answer is <strong>${cwBest}</strong>, found in one pass: O(n), said "O of n".`;return}
- if(!cwStarted){cwStarted=true}
- const w=cwR-cwL,lv=Math.min(cwH[cwL],cwH[cwR]),area=w*lv;
- cwBest=Math.max(cwBest,area);
- document.getElementById('cwNow').textContent=area;document.getElementById('cwBest').textContent=cwBest;
- cwDraw();
- const moveL=cwH[cwL]<cwH[cwR];
- cwMsg.innerHTML=`Width ${w} × height ${lv} = <strong>${area}</strong>. `+(moveL?`Left wall (${cwH[cwL]}) is shorter, so L moves right.`:cwH[cwL]===cwH[cwR]?`Walls are equal, so either can move; R moves left.`:`Right wall (${cwH[cwR]}) is shorter, so R moves left.`);
- moveL?cwL++:cwR--;
-});
-document.getElementById('cwReset').addEventListener('click',cwReset);cwReset();
 
 /* Day 3: scale up vs scale out */
 const scR=document.getElementById('scRps'),scVal=document.getElementById('scVal');

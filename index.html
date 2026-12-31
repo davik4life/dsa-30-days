@@ -32,6 +32,7 @@
 <h1>30 days to DSA and system design, in Python</h1>
 <p class="lede">Each day has one algorithm pattern (about 90 minutes) and one system-design idea (about 45 minutes). Every lesson starts with a picture you can redraw from memory, because a picture you can redraw is something you actually understand.</p>
 <div class="nextup" id="nextUp"></div>
+<div class="train" id="train" hidden></div>
 <div class="prog"><span id="progTxt">0 of 30 days done</span><div class="bar"><div class="fill" id="progFill"></div></div></div>
 <div class="weeks" id="weeks"></div>
 <p class="note" style="color:#9fb3e8;margin-top:18px">Each day ends with a 5-question checkpoint. Get 4 right and the next day opens. Open any day you've reached from the roadmap; passed days stay open for review. Progress is saved in this browser only.</p>
@@ -440,24 +441,49 @@ def group_anagrams(words):
 <!-- ================= DAY 3 ================= -->
 <section class="band" id="day-3" style="background:var(--tint)">
 <div class="wrap">
-<div class="dayhead"><span class="n">3</span><div><span class="tag">Algorithms</span><h2>Two pointers: two fingers walking the array</h2></div></div>
-<div class="two">
-<div>
-<p>Many brute-force answers check every pair, which is <button class="say" data-say="O of n squared">O(n²)</button>. With two pointers you put two fingers on the array and move them by a rule, so each finger crosses the array at most once. That's <button class="say" data-say="O of n">O(n)</button> time and <button class="say" data-say="O of one">O(1)</button> extra space: no dict needed.</p>
-<p class="hook">If the array is sorted and you're looking for a pair, start one finger at each end. When the sum is too big, move the right finger left. When it's too small, move the left finger right.</p>
-<p><strong>Why throwing one away is safe:</strong> if <code>a[L] + a[R]</code> is too big, then <code>a[R]</code> plus anything at L or beyond is also too big, because the array is sorted. So <code>a[R]</code> can't be part of any answer, and you drop it. Each step rules out one number for good.</p>
-<p>Step through it. Compare how many sums it checks with the 21 pairs brute force would try.</p>
-</div>
-<div class="demo">
-<h3>Pair that sums to 10, sorted array</h3>
-<div class="arr" id="tpArr"></div>
-<p class="msg" id="tpMsg">L starts at the smallest number, R at the biggest. Press Step.</p>
-<div class="stat"><span>Sums checked: <b id="tpCount">0</b></span><span>Brute force: <b>21</b></span></div>
-<div class="row" style="margin-top:12px"><button class="go" id="tpStep">Step</button><button id="tpReset">Reset</button></div>
-</div>
-</div>
+<div class="dayhead"><span class="n">3</span><div><span class="tag">Two pointers</span> <span class="tag sd">Scaling</span><h2>Two fingers, one pass</h2></div></div>
+<div class="missions" data-day="3">
 
-<h3>The three shapes of two pointers</h3>
+<article class="mission" data-m="3-pair" data-title="Find the pair">
+<h3>Find two numbers that add up to 10</h3>
+<p>The numbers are sorted. Put one finger on each end, and move one finger at a time.</p>
+<div data-play="pair"></div>
+<div class="after">
+<p class="hook">You just used <strong>two pointers</strong>. Sum too big? Drop the biggest number. Too small? Drop the smallest. Each move rules out one number for good, so one pass is enough: <button class="say" data-say="O of n">O(n)</button> time and <button class="say" data-say="O of one">O(1)</button> extra space.</p>
+<details><summary>Why is it safe to drop a number?</summary><div><p>Say L + R is too big. R was paired with the smallest number left, so every other partner makes the sum even bigger. R can't be part of any answer.</p></div></details>
+<div data-lock="3-pair"></div>
+</div>
+</article>
+
+<article class="mission" data-m="3-zeroes" data-title="Move the zeroes">
+<h3>Push every 0 to the back, without a second list</h3>
+<p><code>read</code> looks at each number. <code>write</code> marks the next free slot at the front.</p>
+<div data-play="zeroes"></div>
+<div class="after">
+<p class="hook">This time both pointers go the <strong>same direction</strong>. The fast one reads everything. The slow one only moves when there's something to keep. Use it whenever you have to rewrite a list in place.</p>
+<details><summary>See it in Python</summary><div><div class="codebox"><div class="codebar">2. Same direction: Move Zeroes (283)<button data-copy>Copy</button></div><pre>def move_zeroes(nums):
+    write = 0                       # next slot for a keeper
+    for read in range(len(nums)):
+        if nums[read] != 0:
+            nums[write], nums[read] = nums[read], nums[write]
+            write += 1</pre></div></div></details>
+<div data-lock="3-zeroes"></div>
+</div>
+</article>
+
+<article class="mission" data-m="3-water" data-title="Hold the water">
+<h3>Pick two walls that hold the most water</h3>
+<p>Water is the width times the shorter wall. Start as wide as you can, then give up one wall at a time.</p>
+<div data-play="water"></div>
+<div class="after">
+<p class="hook"><strong>Always move the shorter wall.</strong> It caps the water, so keeping it can only make things worse. Same two pointers as the first mission, with a different rule for which one moves.</p>
+<div data-lock="3-water"></div>
+</div>
+</article>
+
+<article class="mission" data-m="3-spot" data-title="Spot the pattern">
+<h3>Which pattern would you reach for?</h3>
+<p>In an interview nobody tells you the pattern. Read five problems and pick one for each.</p>
 <div class="cards">
 <div class="card">
 <svg viewBox="0 0 200 90" role="img" aria-label="Two arrows at either end of a row of cells, pointing toward each other">
@@ -465,7 +491,7 @@ def group_anagrams(words):
 <g stroke="#e0115f" stroke-width="3" fill="none"><path d="M25 78 H70"/><path d="M62 71 L72 78 L62 85"/><path d="M175 78 H130"/><path d="M138 71 L128 78 L138 85"/></g>
 <text x="25" y="66" font-size="12" font-weight="700" fill="#e0115f">L</text><text x="168" y="66" font-size="12" font-weight="700" fill="#e0115f">R</text>
 </svg>
-<b>Opposite ends</b><p>Start at both ends and close in. Pair sums on sorted data, palindromes, Container With Most Water.</p></div>
+<b>Opposite ends</b><p>Sorted list, or two ends to compare.</p></div>
 <div class="card">
 <svg viewBox="0 0 200 90" role="img" aria-label="A slow arrow and a fast arrow both moving right; the fast one is ahead">
 <g fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="20" width="180" height="28" rx="4"/><path d="M40 20 V48 M70 20 V48 M100 20 V48 M130 20 V48 M160 20 V48"/></g>
@@ -473,7 +499,7 @@ def group_anagrams(words):
 <g stroke="#e0115f" stroke-width="3" fill="none"><path d="M85 70 H145"/><path d="M137 63 L147 70 L137 77"/></g>
 <text x="20" y="88" font-size="11" fill="currentColor">write</text><text x="100" y="88" font-size="11" fill="#e0115f" font-weight="700">read</text>
 </svg>
-<b>Same direction</b><p>A fast pointer reads every item, a slow one marks where to write the next keeper. Remove duplicates, Move Zeroes.</p></div>
+<b>Same direction</b><p>Rewrite a list in place.</p></div>
 <div class="card">
 <svg viewBox="0 0 200 90" role="img" aria-label="A chain of linked nodes with a tortoise pointer moving one step and a hare moving two">
 <g fill="currentColor"><circle cx="20" cy="40" r="9"/><circle cx="60" cy="40" r="9"/><circle cx="100" cy="40" r="9"/><circle cx="140" cy="40" r="9"/><circle cx="180" cy="40" r="9"/></g>
@@ -482,92 +508,39 @@ def group_anagrams(words):
 <path d="M20 62 Q60 92 100 62" fill="none" stroke="#e0115f" stroke-width="2.5"/>
 <text x="120" y="84" font-size="11" fill="#e0115f" font-weight="700">fast: 2 steps</text><text x="120" y="20" font-size="11" fill="currentColor">slow: 1 step</text>
 </svg>
-<b>Fast and slow</b><p>One moves twice as fast. Finds the middle of a list or detects a loop. You'll meet it on Day 8 with linked lists.</p></div>
+<b>Fast and slow</b><p>Linked nodes: find the middle or a loop.</p></div>
 </div>
+<div data-play="spot"></div>
+<div class="after">
+<p class="hook">Think two pointers when you see <strong>sorted</strong>, <strong>in place</strong>, a <strong>pair or triple</strong>, or <strong>two ends</strong> to compare.</p>
+</div>
+</article>
 
-<div class="two" style="margin-top:20px">
-<div class="demo">
-<h3>Container With Most Water</h3>
-<p style="margin:0">Pick two walls that hold the most water. Width × the shorter wall's height. <strong>Rule: always move the shorter wall</strong>, because the shorter wall limits the water and keeping it can only shrink the width.</p>
-<svg id="cwSvg" viewBox="0 0 360 210" role="img" aria-label="Nine walls of different heights with water held between the two pointers"></svg>
-<p class="msg" id="cwMsg">Press Step to measure the first pair.</p>
-<div class="stat"><span>This pair: <b id="cwNow">0</b></span><span>Best so far: <b id="cwBest">0</b></span></div>
-<div class="row" style="margin-top:12px"><button class="go" id="cwStep">Step</button><button id="cwReset">Reset</button></div>
-</div>
-<div>
-<div class="codebox"><div class="codebar">1. Opposite ends: Two Sum II (LeetCode 167)<button data-copy>Copy</button></div><pre>def two_sum_sorted(nums, target):
-    l, r = 0, len(nums) - 1
-    while l &lt; r:
-        s = nums[l] + nums[r]
-        if s == target:
-            return [l, r]
-        if s &gt; target:
-            r -= 1          # too big: drop the biggest
-        else:
-            l += 1          # too small: drop the smallest
-    return []</pre></div>
-<div class="codebox"><div class="codebar">2. Same direction: Move Zeroes (283)<button data-copy>Copy</button></div><pre>def move_zeroes(nums):
-    write = 0                       # next slot for a keeper
-    for read in range(len(nums)):
-        if nums[read] != 0:
-            nums[write], nums[read] = nums[read], nums[write]
-            write += 1</pre></div>
-</div>
-</div>
+<article class="mission" data-m="3-write" data-title="Write the code" data-solve="valid-palindrome,two-sum-ii,move-zeroes,remove-duplicates,container">
+<h3>Now write it in Python</h3>
+<p>Solve any one to finish this mission. Do more to get ready for the boss.</p>
+<div class="solver" data-day="3" data-only="valid-palindrome,two-sum-ii,move-zeroes,remove-duplicates,container" id="solve-3"></div>
+</article>
 
-<div class="codebox"><div class="codebar">3. Sort, fix one, two-pointer the rest: 3Sum (15)<button data-copy>Copy</button></div><pre>def three_sum(nums):
-    nums.sort()                                 # O(n log n)
-    out = []
-    for i in range(len(nums) - 2):              # fix nums[i] ...
-        if i &gt; 0 and nums[i] == nums[i - 1]:
-            continue                            # skip duplicate starts
-        l, r = i + 1, len(nums) - 1             # ... then two-pointer for -nums[i]
-        while l &lt; r:
-            s = nums[i] + nums[l] + nums[r]
-            if s &lt; 0:
-                l += 1
-            elif s &gt; 0:
-                r -= 1
-            else:
-                out.append([nums[i], nums[l], nums[r]])
-                l += 1
-                while l &lt; r and nums[l] == nums[l - 1]:
-                    l += 1                      # skip duplicate seconds
-    return out                                  # O(n²) overall</pre></div>
-<p>Say it: 3Sum is <button class="say" data-say="O of n squared time, because there's an O of n loop, and an O of n two-pointer scan inside it. The sort is O of n log n, which is smaller, so it drops out.">O(n²)</button>. That's an O(n) loop with an O(n) scan inside it. The sort costs O(n log n), which is smaller, so it drops out.</p>
+<article class="mission" data-m="3-boss" data-title="Boss: 3Sum" data-solve="three-sum" data-boss>
+<h3>Boss fight: 3Sum</h3>
+<p>Every test you pass lands a hit. You already know the moves: sort, fix one number, then find the pair.</p>
+<div class="solver" data-day="3" data-only="three-sum,trapping-rain" data-hp id="boss-3"></div>
+<details><summary>Beaten it? Say its cost out loud</summary><div><p><button class="say" data-say="O of n squared time, because there's an O of n loop, and an O of n two-pointer scan inside it. The sort is O of n log n, which is smaller, so it drops out.">O(n²)</button> An O(n) loop with an O(n) scan inside it. Sorting is O(n log n), which is smaller, so it drops out.</p></div></details>
+</article>
 
-<h3>Solve today's problems</h3>
-<p>Write your answer in Python and run it against the tests, all on this page. Give each problem 25 minutes before you open the last hint. Your code is saved in this browser.</p>
-<p class="note">Before you start: warm up with Top K Frequent (347) and Product of Array Except Self (238) from Day 2.</p>
-<div class="solver" data-day="3" id="solve-3"></div>
-
-<div class="two">
-<div>
-<h3>How to tell it's a two-pointer problem</h3>
-<ul>
-<li>The input is <strong>sorted</strong>, or sorting it wouldn't break the question.</li>
-<li>You want a <strong>pair or triple</strong> that meets a target.</li>
-<li>It asks you to work <strong>in place</strong> or with O(1) extra space.</li>
-<li>It compares the <strong>two ends</strong> of something, like a palindrome.</li>
-</ul>
+<article class="mission" data-m="3-shop" data-title="Keep the shop online" id="day-3-sd">
+<h3>Your shop is about to get busy. Keep it online</h3>
+<p>Five rounds of system design. Your choices have consequences.</p>
+<div data-play="shop"></div>
+<div class="after">
+<p class="hook"><strong>Scale up:</strong> one bigger machine. Simple, but if it dies, you're offline. <strong>Scale out:</strong> more machines behind a load balancer. One can die, as long as they're <strong>stateless</strong>. Usual answer: scale app servers out, and the database up first.</p>
+<h4>Say it in the interview</h4>
+<div class="lines">
+<div class="line"><span>"I'll keep the app tier stateless and scale it horizontally behind a load balancer, with autoscaling on CPU."</span><button class="say" data-say="I'll keep the app tier stateless, and scale it horizontally behind a load balancer, with autoscaling on CPU.">Hear it</button></div>
+<div class="line"><span>"For the database I'd scale vertically first, then add read replicas, and only shard if writes outgrow one machine."</span><button class="say" data-say="For the database, I'd scale vertically first, then add read replicas, and only shard if writes outgrow one machine.">Hear it</button></div>
 </div>
-<div>
-<h3>Recall quiz</h3>
-<details><summary>Day 2 had Two Sum with a dict. When is two pointers the better choice?</summary><div><p>When the input is already sorted. Then two pointers is O(n) time with <strong>O(1)</strong> space (<span class="q">"O of one"</span>), while the dict needs O(n) space. If the input isn't sorted, the dict wins: sorting first costs O(n log n), and it scrambles the original indices that Two Sum asks you to return.</p></div></details>
-<details><summary>Why must Container With Most Water move the shorter wall?</summary><div><p>The water is capped by the shorter wall. Moving the taller wall in keeps the same cap and makes the width smaller, so the area can only go down. Moving the shorter wall is the only move that might find something better.</p></div></details>
-<details><summary>Say the complexity of 3Sum out loud, then check.</summary><div><p><span class="ans">"O of n squared time."</span> Space is O(1) extra besides the output, or O(n) if you count the sort's working memory, which in Python is up to O(n).</p></div></details>
-<details><summary>In Move Zeroes, what does the <code>write</code> pointer mean at any moment?</summary><div><p>Everything to the left of <code>write</code> is a finished non-zero, in its original order. That one sentence is the <strong>invariant</strong>, and stating it in an interview shows you understand the code rather than remembering it.</p></div></details>
-<details><summary>Valid Palindrome: what are the two pointers, and when do they stop?</summary><div><p>L at the start, R at the end. Skip anything that isn't a letter or digit, compare lowercased characters, and move both inward. Stop when L ≥ R. Time O(n), space O(1).</p></div></details>
-</div>
-</div>
-</div>
-</section>
-
-<section class="band" id="day-3-sd">
-<div class="wrap">
-<div class="dayhead"><span class="n">3</span><div><span class="tag sd">System design</span><h2>Scaling up vs scaling out</h2></div></div>
-<p>When traffic grows you have two choices: buy a <strong>bigger machine</strong> (scale up, also called vertical scaling) or add <strong>more machines</strong> (scale out, also called horizontal scaling). Almost every real system scales its app servers out, and starts by scaling its database up.</p>
-<div class="mapwrap scroll">
+<details><summary>See the picture</summary><div><div class="mapwrap scroll">
 <figure style="margin:0;min-width:600px">
 <svg viewBox="0 0 900 250" role="img" aria-label="Left: one small server grows into one big server. Right: a load balancer spreads traffic over four identical small servers, one of them crossed out to show that losing one is survivable.">
 <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker></defs>
@@ -597,12 +570,8 @@ def group_anagrams(words):
 </svg>
 </figure>
 </div>
-<figcaption>Scale up keeps one machine and makes it bigger. Scale out puts identical copies behind a load balancer, which skips the crashed one.</figcaption>
-
-<div class="two" style="margin-top:24px">
-<div>
-<h3>The trade-off</h3>
-<table class="stack">
+<figcaption>Scale up keeps one machine and makes it bigger. Scale out puts identical copies behind a load balancer, which skips the crashed one.</figcaption></div></details>
+<details><summary>Compare them side by side</summary><div><table class="stack">
 <thead><tr><th></th><th>Scale up</th><th>Scale out</th></tr></thead>
 <tbody>
 <tr><td>How</td><td>Bigger CPU and RAM</td><td>More copies behind a load balancer</td></tr>
@@ -611,47 +580,25 @@ def group_anagrams(words):
 <tr><td>If one box dies</td><td>Everything is down</td><td>Lose a slice of capacity</td></tr>
 <tr><td>Cost curve</td><td>Gets expensive fast at the top end</td><td>Grows roughly in a straight line</td></tr>
 <tr><td>Best for</td><td>Early days, and databases at first</td><td>App servers, workers, caches</td></tr>
-</tbody></table>
-<h3>What "stateless" means in practice</h3>
-<p>Any server must be able to handle any request. So nothing a user needs can live in one server's memory or on its disk:</p>
-<ul>
-<li><strong>Sessions and logins</strong> go in Redis or a signed token (JWT), not in server memory.</li>
-<li><strong>Uploaded files</strong> go to object storage such as S3, not the server's disk.</li>
-<li><strong>Scheduled jobs</strong> run once, from a queue or a single scheduler, not on every copy.</li>
-</ul>
-<p class="note">Sticky sessions (the load balancer always sends a user to the same server) are a shortcut that avoids this work, but you lose that user's session when the server dies, and load spreads unevenly.</p>
-</div>
-<div class="demo">
-<h3>How many servers do you need?</h3>
-<label for="scRps">Peak traffic: <span class="nshow" id="scVal">2,000</span> requests per second</label>
+</tbody></table></div></details>
+<details><summary>Try it with your own traffic</summary><div><label for="scRps">Peak traffic: <span class="nshow" id="scVal">2,000</span> requests per second</label>
 <input type="range" id="scRps" min="0" max="100" value="40">
 <p class="note" style="margin:6px 0 0">Planning figures: one small server handles about 1,000 requests per second; the biggest single machine is about 32 times that.</p>
 <h3 style="margin-top:18px;font-size:18px">Scale out</h3>
 <div class="fleet" id="scFleet" aria-label="Server fleet"></div>
 <p class="verdict" id="scOut"></p>
 <h3 style="margin-top:14px;font-size:18px">Scale up</h3>
-<p class="verdict" id="scUp"></p>
+<p class="verdict" id="scUp"></p></div></details>
+<div data-lock="3-shop"></div>
 </div>
-</div>
+</article>
 
-<div class="two">
-<div>
-<h3>What to say in the interview</h3>
-<div class="lines">
-<div class="line"><span>"I'll keep the app tier stateless and scale it horizontally behind a load balancer, with autoscaling on CPU."</span><button class="say" data-say="I'll keep the app tier stateless, and scale it horizontally behind a load balancer, with autoscaling on CPU.">Hear it</button></div>
-<div class="line"><span>"For the database I'd scale vertically first, then add read replicas, and only shard if writes outgrow one machine."</span><button class="say" data-say="For the database, I'd scale vertically first, then add read replicas, and only shard if writes outgrow one machine.">Hear it</button></div>
-</div>
-<p class="hook">Drawing exercise: sketch the two halves of today's picture from memory. Then add it to your Day 1 map: which boxes on that map are safe to scale out, and which one is hardest?</p>
-</div>
-<div>
-<h3>Recall quiz</h3>
-<details><summary>Why is the database harder to scale out than the app servers?</summary><div><p>App servers hold no data, so copies are interchangeable. A database holds the data, so copies must stay in sync, and every write has to land in the right place. That's what replication (Day 10) and sharding (Day 11) solve, at a cost in complexity.</p></div></details>
-<details><summary>What is a single point of failure, and which approach has one?</summary><div><p>A part whose failure takes the whole system down. A single big server is one. Scaling out with a spare removes it for the app tier, but the load balancer itself then needs a backup too.</p></div></details>
-<details><summary>Your site gets 5× traffic every evening and is quiet at night. What do you use?</summary><div><p><strong>Autoscaling</strong>: scale out to add servers when CPU or request rate climbs, and remove them when it drops, so you only pay for the evening peak. It only works if servers are stateless.</p></div></details>
-<details><summary>When is scaling up the right call?</summary><div><p>Early on, when one machine is plenty and simplicity matters more, and for a database, where a bigger box postpones the hard work of sharding. Many large companies run their main database on one very large primary plus replicas.</p></div></details>
-</div>
-</div>
+<article class="mission" data-m="3-check" data-title="Checkpoint" data-pass="1">
+<h3>Last one: open Day 4</h3>
 <div class="checkpoint" data-day="3"></div>
+</article>
+
+</div>
 </div>
 </section>
 
@@ -3679,6 +3626,8 @@ bin(13)                  # '0b1101'; bin(13).count('1') is 3</pre></div>
 <script src="js/solve.js"></script>
 <script src="js/viz.js"></script>
 <script src="js/demos.js"></script>
+<script src="js/missions-data.js"></script>
+<script src="js/missions.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

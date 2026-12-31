@@ -355,3 +355,96 @@ a.pg:hover{border-color:var(--acc)}
 .sv-hints:empty{display:none}
 .sv-hints li{margin:8px 0;max-width:68ch}
 @media(max-width:860px){.solver{grid-template-columns:minmax(0,1fr)}}
+/* missions: one at a time, puzzle first */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.missions{--ok:light-dark(#0b7a45,#5fe0a0);scroll-margin-top:130px}
+.mtrack{list-style:none;display:flex;gap:6px;margin:0 0 24px;padding:0}
+.mtrack li{flex:1 1 0}
+.mtrack button{width:100%;height:100%;display:grid;justify-items:center;align-content:start;gap:6px;padding:6px 2px;border-color:transparent;background:none;font-size:13.5px;font-weight:500;line-height:1.2;color:var(--soft);text-align:center}
+.mtrack .mk{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--panel);border:2px solid var(--line);font-weight:700;color:var(--ink)}
+.mtrack .boss .mk{border-radius:9px;transform:rotate(45deg);width:30px;height:30px;margin:2px;border-color:var(--acc);font-size:0}
+.mtrack .boss .mk::after{content:"!";font-size:17px;transform:rotate(-45deg)}
+.mtrack .boss.done .mk::after{content:"✓"}
+.mtrack .done .mk{background:#0b7a45;border-color:#0b7a45;color:#fff}
+.mtrack [aria-current]{color:var(--ink);font-weight:700}
+.mtrack [aria-current] .mk{box-shadow:0 0 0 3px var(--tint),0 0 0 6px var(--acc)}
+.mission h3{font-size:clamp(24px,3vw,32px);margin:0 0 .3em;outline:none}
+.mission h4{font:800 18px/1.2 "Red Hat Display",system-ui,sans-serif;margin:1.4em 0 .5em}
+.mission details{max-width:860px}
+.play,.lock{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px);max-width:860px;margin:16px 0}
+.play .stage svg{display:block;width:100%;max-width:460px;height:auto}
+.play .cell .ptr{height:auto;min-height:36px;line-height:18px;display:flex;flex-direction:column;justify-content:flex-end}
+.play .arr{margin-top:0}
+.play .msg{min-height:1.6em;margin:8px 0}
+.play .msg:empty{min-height:0;margin:0}
+.msg.good,.msg.bad{border-left:4px solid var(--ok);padding-left:12px}
+.msg.bad{border-color:var(--acc)}
+.pask{font-size:18px;font-weight:500}
+.pask:empty{display:none}
+.pick button{flex:0 1 auto;border-color:var(--blue)}
+.spotq{font:700 20px/1.35 "Red Hat Display",system-ui,sans-serif}
+.spotq small{display:block;font:500 14px/1.6 "Red Hat Text",system-ui,sans-serif;color:var(--soft)}
+.mission>.cards{max-width:860px}
+.fleet .big{width:66px;height:84px;font-size:0}
+.srv.dead{background:none;border:2px dashed var(--acc)}
+.srv.dead::after{content:"✕";inset:0;height:auto;background:none;box-shadow:none;display:grid;place-items:center;color:var(--acc);font:700 15px/1 system-ui}
+.lock{border:2px solid var(--ink)}
+.lock .lq{font-weight:700;font-size:18px;margin-top:0}
+.lock pre{border-radius:10px;margin-bottom:14px}
+.lock mark{background:var(--acc);color:#fff;border-radius:4px}
+.lo{display:flex;flex-wrap:wrap;gap:8px}
+.lo .yes{background:#0b7a45;border-color:#0b7a45;color:#fff}
+.lo .no{border-color:var(--acc);color:var(--soft);text-decoration:line-through}
+.lw{margin-bottom:0}
+.lw:empty{display:none}
+.mfoot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:22px}
+.mfoot .mdone{margin:0;font-weight:700;color:var(--ok)}
+.mskip{border-color:transparent;background:none;color:var(--soft);padding-inline:0;text-decoration:underline}
+.mission .checkpoint{margin-top:10px}
+.mission .solver{margin-bottom:18px}
+.bossbar{display:grid;gap:6px;margin:0 0 16px;font-size:15px}
+.bossbar span{display:flex;gap:4px}
+.bossbar i{flex:1;height:14px;border-radius:4px;background:var(--acc);transition:background .4s}
+.bossbar i.hit{background:var(--line)}
+@media(max-width:860px){
+ .mtrack{gap:0}.mtrack .mt{display:none}.mtrack .mk{width:30px;height:30px}.mtrack .boss .mk{width:25px;height:25px;margin:3px}
+}
+@media(max-width:480px){.play .arr{gap:4px}.play .cell{flex:1 1 0;width:auto}.play .cell .ptr{font-size:12px}.pick button,.lo button{flex:1 1 100%}}
+/* home panel: streak and strength meters */
+.train{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px clamp(24px,4vw,56px);background:#14306e;border-radius:14px;padding:clamp(16px,2.4vw,26px);margin-top:22px}
+.train[hidden]{display:none}
+.train p,.train h2{margin:0;color:#fff}
+.train h2{font-size:20px}
+.tr-n{font-size:17px}
+.tr-n b{font:800 44px/1 "Red Hat Display",system-ui,sans-serif;margin-right:4px}
+.tr-week{list-style:none;display:flex;gap:6px;margin:12px 0;padding:0}
+.tr-week li{position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:2px solid #3d5aa0;color:#c9d4f2}
+.tr-week .on{background:#e0115f;border-color:#e0115f;color:#fff}
+.tr-week .today{outline:2px solid #fff;outline-offset:2px}
+.train .tr-note,.tr-go span{font-size:15px;color:#c9d4f2}
+.tr-meters{display:grid;gap:10px;align-content:start}
+.tr-m{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 58px;gap:12px;align-items:center;font-size:15px}
+.tr-bar{height:12px;border-radius:99px;background:#0b1f4b;overflow:hidden}
+.tr-bar i{display:block;height:100%;border-radius:99px;background:#5fe0a0}
+.tr-m.fading i{background:#ffc857}.tr-m.weak i{background:#ff6b9f}
+.tr-go{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px}
+.tr-go button:not(.go){background:none;border-color:#c9d4f2;color:#fff}
+@media(max-width:760px){.train{grid-template-columns:minmax(0,1fr)}.tr-m{grid-template-columns:minmax(0,1fr) 58px}.tr-m span{grid-column:1/-1;margin-bottom:-8px}}
+/* review session */
+.rv{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:16px;padding:clamp(18px,4vw,32px);background:var(--panel);color:var(--ink)}
+.rv::backdrop{background:rgba(7,15,38,.7)}
+.rv h2{font-size:clamp(22px,3.4vw,27px);line-height:1.2;margin:.3em 0 .7em}
+.rv-top{margin:0 44px 0 0;color:var(--soft);font-size:15px}
+.rv-x{position:absolute;top:12px;right:12px;width:44px;padding:0;border-color:transparent;background:none}
+.rv label{display:block;font-size:15px;color:var(--soft);margin-bottom:6px}
+.rv textarea{width:100%;font:inherit;padding:10px 12px;border-radius:8px;border:1.5px solid var(--soft);background:var(--bg);color:var(--ink);resize:vertical}
+.rv textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rv .row{margin-top:14px}
+.rv-l{font-size:14px;font-weight:700;color:var(--soft);margin:14px 0 2px}
+.rv-mine{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.rv-ans{border-left:4px solid var(--acc);padding-left:14px}
+.rv-ans p{margin:0}
+@media(max-width:640px){.mission>.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mission>.cards .card{padding:8px}.mission>.cards p{display:none}.mission>.cards b{font-size:13px;line-height:1.2;display:block}}
+/* a checkpoint question with code in it sits inside its box, not across the border */
+.cpq legend:has(br){float:left;width:100%;margin-bottom:6px;overflow-x:auto}
+.cpq legend:has(br)+*{clear:both}
